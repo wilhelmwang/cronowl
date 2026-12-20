@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="CronOwl — 每个 cron 节拍，都替小团队睁着眼">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="CronOwl — 轻量、无 Agent、cron 驱动的服务器监控与告警工具">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#07101d"/>
@@ -46,10 +46,10 @@
 
   <!-- left: brand copy -->
   <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
-    <text x="72" y="72" fill="#7fe7c4" font-size="14" letter-spacing="3.2">CRON-DRIVEN · AGENTLESS · SELF-HOSTED</text>
+    <text x="72" y="72" fill="#7fe7c4" font-size="14" letter-spacing="3.2">CRON-DRIVEN MONITORING &amp; ALERTING · AGENTLESS · SELF-HOSTED</text>
     <text x="68" y="168" fill="url(#title)" font-size="104" font-weight="800" letter-spacing="-2">CronOwl</text>
     <text x="74" y="220" fill="#dbe8f8" font-size="24" font-weight="600" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif">每个 cron 节拍，都替小团队睁着眼。</text>
-    <text x="74" y="254" fill="#84a0bf" font-size="15">轻量、无 Agent、只推可行动告警的运维工具集</text>
+    <text x="74" y="254" fill="#84a0bf" font-size="15">轻量、无 Agent、cron 驱动的服务器监控与告警工具</text>
 
     <!-- chips -->
     <g font-size="13" font-weight="600">

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="CronOwl — 每个 cron 节拍，都替小团队睁着眼" width="100%">
+  <img src="assets/banner.svg" alt="CronOwl — 轻量、无 Agent、cron 驱动的服务器监控与告警工具" width="100%">
 </p>
 
 <p align="center">
@@ -11,9 +11,10 @@
   <img src="https://img.shields.io/badge/shell-bash-4eaa25?style=flat-square" alt="Bash">
 </p>
 
-# CronOwl
+# CronOwl｜轻量、无 Agent、cron 驱动的服务器监控与告警工具
 
-> **每个 cron 节拍，都替小团队睁着眼。**
+> **每个 cron 节拍，都替小团队睁着眼。**  
+> *CronOwl — lightweight, agentless, cron-driven server monitoring & alerting for HTTP, TLS certificates, backups, hosts, cron jobs, and container images.*
 
 **轻量、无 Agent、cron 驱动的自托管运维监控与告警工具集。**  
 它不造监控平台，只解决小团队最容易被拖垮的几件事：**网站挂了、证书过期了、备份停了、任务失败了、镜像漏洞不知道先修哪个。**
