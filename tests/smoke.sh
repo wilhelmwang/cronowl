@@ -23,7 +23,7 @@ curl -fsS "http://127.0.0.1:$PORT/" >/dev/null
 echo "[3/5] alert dry-run"
 OUT=$(ALERT_DRY_RUN=1 OWL_STATE_DIR="$TMP/state" OWL_LOG="$TMP/cronowl.log" \
   bash "$ROOT/lib/alert.sh" --test "smoke test")
-printf '%s' "$OUT" | grep -q 'smoke test'
+grep -q 'smoke test' <<<"$OUT"
 
 echo "[4/5] http + peer + backup checks"
 gzip -c > "$TMP/backup-20260101.sql.gz" <<<"sample"
@@ -38,12 +38,16 @@ PEER_URL="http://127.0.0.1:${PORT}/"
 PEER_EXPECT_CODE="200"
 PEER_STREAK_N="2"
 EOF
-bash "$ROOT/checks/http-probe.sh" | grep -q 'HTTP_PROBE status=PASS'
-bash "$ROOT/checks/peer-watch.sh" | grep -q 'PEER_WATCH status=PASS'
-bash "$ROOT/checks/backup-freshness.sh" | grep -q 'BACKUP_CHECK status=PASS'
+bash "$ROOT/checks/http-probe.sh" > "$TMP/http-probe.out"
+grep -q 'HTTP_PROBE status=PASS' < "$TMP/http-probe.out"
+bash "$ROOT/checks/peer-watch.sh" > "$TMP/peer-watch.out"
+grep -q 'PEER_WATCH status=PASS' < "$TMP/peer-watch.out"
+bash "$ROOT/checks/backup-freshness.sh" > "$TMP/backup-check.out"
+grep -q 'BACKUP_CHECK status=PASS' < "$TMP/backup-check.out"
 
 echo "[5/5] digest and failure path"
-bash "$ROOT/digest/daily.sh" | grep -q '整体：PASS'
+bash "$ROOT/digest/daily.sh" > "$TMP/daily.out"
+grep -q '整体：PASS' < "$TMP/daily.out"
 cat > "$OWL_SITE_CONFIG" <<EOF
 HTTP_TARGETS="broken|http://127.0.0.1:${PORT}/|204|1.5"
 CERT_TARGETS=""
@@ -54,6 +58,6 @@ OUT=$(bash "$ROOT/checks/http-probe.sh" 2>&1)
 rc=$?
 set -e
 [ "$rc" -eq 1 ]
-printf '%s' "$OUT" | grep -q 'HTTP_PROBE status=FAIL'
-printf '%s' "$OUT" | grep -q 'HTTP 探活失败'
+grep -q 'HTTP_PROBE status=FAIL' <<<"$OUT"
+grep -q 'HTTP 探活失败' <<<"$OUT"
 echo "SMOKE_OK"
