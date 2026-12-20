@@ -140,7 +140,7 @@ fi
 
 last_alert=$(cat "$LASTF" 2>/dev/null || echo 0)
 case "$last_alert" in ''|*[!0-9]*) last_alert=0 ;; esac
-if [ "${WAF_FORCE:-0}" != "1" ] && [ $((now - last_alert)) -lt "$WAF_MIN_INTERVAL" ]; then
+if [ "${WAF_FORCE:-0}" != "1" ] && [ "${DRY:-0}" != "1" ] && [ $((now - last_alert)) -lt "$WAF_MIN_INTERVAL" ]; then
   owl_log "WAF_ATTACK_BUFFERED total=$total maxid=$maxid（静默窗口内，攒批）"
   echo "WAF_ATTACK status=BUFFERED new=${total} maxid=${maxid}"
   exit 0
