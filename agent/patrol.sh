@@ -54,7 +54,12 @@ collect_context() {
     fi
   fi
   if command -v docker >/dev/null 2>&1; then
-    bad_containers=$(timeout 5 docker ps --filter status=restarting --filter health=unhealthy --format '{{.Names}} {{.Status}}' 2>/dev/null | head -n 20 || true)
+    bad_containers=$(
+      {
+        timeout 5 docker ps --filter status=restarting --format '{{.Names}} {{.Status}}' 2>/dev/null || true
+        timeout 5 docker ps --filter health=unhealthy --format '{{.Names}} {{.Status}}' 2>/dev/null || true
+      } | sort -u | head -n 20
+    )
     if [ -n "$bad_containers" ]; then
       echo "异常容器："
       printf '%s\n' "$bad_containers"

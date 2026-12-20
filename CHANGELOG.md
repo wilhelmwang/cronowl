@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-12-20
+
+### Fixed
+
+- Daily digest now shows the optional Agent patrol line only when `OWL_AGENT_CMD` is configured or `agent_patrol.json` exists, avoiding a misleading `未运行` line for users who keep Agent patrol disabled.
+- Agent patrol Docker snapshot now checks `restarting` and `unhealthy` containers with separate queries instead of combining both filters with AND.
+
 ## [0.2.0] - 2026-12-20
 
 ### Added

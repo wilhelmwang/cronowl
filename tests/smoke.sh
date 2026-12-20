@@ -48,6 +48,10 @@ grep -q 'BACKUP_CHECK status=PASS' < "$TMP/backup-check.out"
 echo "[5/5] digest and failure path"
 bash "$ROOT/digest/daily.sh" > "$TMP/daily.out"
 grep -q '整体：PASS' < "$TMP/daily.out"
+if grep -q 'Agent 巡检' < "$TMP/daily.out"; then
+  echo "unexpected optional Agent line in digest while disabled" >&2
+  exit 1
+fi
 cat > "$OWL_SITE_CONFIG" <<EOF
 HTTP_TARGETS="broken|http://127.0.0.1:${PORT}/|204|1.5"
 CERT_TARGETS=""

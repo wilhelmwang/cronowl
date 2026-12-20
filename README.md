@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/wilhelmwang/cronowl/actions/workflows/ci.yml"><img src="https://github.com/wilhelmwang/cronowl/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-35d39a?style=flat-square" alt="License: Apache-2.0"></a>
-  <img src="https://img.shields.io/badge/version-v0.2.0-66b3ff?style=flat-square" alt="Version: v0.2.0">
+  <img src="https://img.shields.io/badge/version-v0.2.1-66b3ff?style=flat-square" alt="Version: v0.2.1">
   <img src="https://img.shields.io/badge/core-agentless-f4b860?style=flat-square" alt="Core: Agentless">
   <img src="https://img.shields.io/badge/agent%20patrol-optional-9b7bff?style=flat-square" alt="Optional Agent patrol">
   <img src="https://img.shields.io/badge/daemon-none-8b9bb4?style=flat-square" alt="No daemon">
@@ -22,7 +22,7 @@
 
 CronOwl 面向没有专职 SRE、也不想维护一整套 Prometheus + Grafana + Alertmanager 的 1–10 台云主机团队。它只有可读可改的 Shell 脚本和本地 JSON 状态文件：用 cron 定时巡检，把“需要人处理”的结果推送到企业微信 / 飞书 / 钉钉 / Webhook。
 
-> 当前版本：`v0.2.0`。v0.1 的核心检查继续无 Agent、无守护进程；v0.2 新增**可选的 Agent 后台定时巡检**，在 cron 检查之上增加一层自然语言汇总与行动建议，不配置则不启用。
+> 当前版本：`v0.2.1`。v0.1 的核心检查继续无 Agent、无守护进程；v0.2 新增**可选的 Agent 后台定时巡检**，在 cron 检查之上增加一层自然语言汇总与行动建议，不配置则不启用。
 
 ---
 
@@ -117,7 +117,7 @@ cronowl/
 │   ├── smoke.sh             # 核心检查冒烟测试
 │   └── agent-patrol-smoke.sh # Agent 巡检离线冒烟测试
 ├── install.sh               # 默认 dry-run 的安全安装脚本
-└── VERSION                  # 当前版本：0.2.0
+└── VERSION                  # 当前版本：0.2.1
 ```
 
 ---

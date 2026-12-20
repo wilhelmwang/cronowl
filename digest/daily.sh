@@ -34,7 +34,9 @@ append_state "HTTP" http_probe.json
 append_state "证书" cert_check.json
 append_state "备份" backup_freshness.json
 append_state "对端" peer_watch.json
-append_state "Agent 巡检" agent_patrol.json
+if [ -n "${OWL_AGENT_CMD:-}" ] || [ -f "$OWL_STATE_DIR/agent_patrol.json" ]; then
+  append_state "Agent 巡检" agent_patrol.json
+fi
 
 msg="【CronOwl 日报】$(date '+%F')
 主机：${OWL_HOST_NAME}（${OWL_ROLE}）
