@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="CronOwl — 每个 cron 节拍，都替小团队睁着眼">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07101d"/>
+      <stop offset="0.55" stop-color="#0a1729"/>
+      <stop offset="1" stop-color="#0b1f33"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.78" cy="0.35" r="0.55">
+      <stop offset="0" stop-color="#2fd3a0" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#2fd3a0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.12" cy="0.15" r="0.6">
+      <stop offset="0" stop-color="#4f9dff" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#4f9dff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f4f8ff"/>
+      <stop offset="0.55" stop-color="#bfe6ff"/>
+      <stop offset="1" stop-color="#6fe3bd"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#66b3ff"/>
+      <stop offset="1" stop-color="#35d39a"/>
+    </linearGradient>
+    <linearGradient id="owlHead" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a3658"/>
+      <stop offset="1" stop-color="#0d1f36"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#7fb6ff" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <filter id="soft" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+    <filter id="soft2" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="360" rx="0" fill="url(#bg)"/>
+  <rect width="1280" height="360" fill="url(#glowA)"/>
+  <rect width="1280" height="360" fill="url(#glowB)"/>
+  <rect width="1280" height="360" fill="url(#grid)"/>
+  <path d="M0 318 C240 286 390 342 640 312 C870 284 1050 326 1280 288 L1280 360 L0 360 Z" fill="#06101c" opacity="0.72"/>
+  <path d="M0 320 C240 288 390 344 640 314 C870 286 1050 328 1280 290" fill="none" stroke="#35d39a" stroke-opacity="0.35" stroke-width="2"/>
+
+  <!-- left: brand copy -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+    <text x="72" y="72" fill="#7fe7c4" font-size="14" letter-spacing="3.2">CRON-DRIVEN · AGENTLESS · SELF-HOSTED</text>
+    <text x="68" y="168" fill="url(#title)" font-size="104" font-weight="800" letter-spacing="-2">CronOwl</text>
+    <text x="74" y="220" fill="#dbe8f8" font-size="24" font-weight="600" font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif">每个 cron 节拍，都替小团队睁着眼。</text>
+    <text x="74" y="254" fill="#84a0bf" font-size="15">轻量、无 Agent、只推可行动告警的运维工具集</text>
+
+    <!-- chips -->
+    <g font-size="13" font-weight="600">
+      <rect x="72" y="282" width="108" height="30" rx="15" fill="#0e2238" stroke="#284869"/>
+      <text x="126" y="302" text-anchor="middle" fill="#a9c7e8">bash + cron</text>
+      <rect x="190" y="282" width="136" height="30" rx="15" fill="#0e2238" stroke="#284869"/>
+      <text x="258" y="302" text-anchor="middle" fill="#a9c7e8">zero daemon</text>
+      <rect x="336" y="282" width="118" height="30" rx="15" fill="#0e2238" stroke="#284869"/>
+      <text x="395" y="302" text-anchor="middle" fill="#a9c7e8">Apache-2.0</text>
+      <rect x="464" y="282" width="86" height="30" rx="15" fill="#0c2a2a" stroke="#1f6b5d"/>
+      <text x="507" y="302" text-anchor="middle" fill="#7fe7c4">v0.1.0</text>
+    </g>
+  </g>
+
+  <!-- right: owl + clock orbit -->
+  <g>
+    <circle cx="1012" cy="182" r="128" fill="#35d39a" opacity="0.22" filter="url(#soft)"/>
+    <circle cx="1012" cy="182" r="140" fill="none" stroke="#22425f" stroke-width="1.5" stroke-dasharray="4 9"/>
+    <circle cx="1012" cy="182" r="122" fill="none" stroke="url(#ring)" stroke-width="3" stroke-opacity="0.85"/>
+    <!-- clock ticks -->
+    <g stroke="#66b3ff" stroke-opacity="0.65" stroke-width="2">
+      <line x1="1012" y1="52" x2="1012" y2="64"/>
+      <line x1="1012" y1="300" x2="1012" y2="312"/>
+      <line x1="882" y1="182" x2="894" y2="182"/>
+      <line x1="1130" y1="182" x2="1142" y2="182"/>
+    </g>
+    <!-- owl head -->
+    <path d="M938 114 Q920 76 956 94 Q1011 64 1066 94 Q1102 76 1086 114 Q1122 152 1114 208 Q1101 260 1012 280 Q923 260 910 208 Q902 152 938 114 Z"
+          fill="url(#owlHead)" stroke="#3d6d99" stroke-width="3"/>
+    <!-- ear tufts -->
+    <path d="M938 114 L930 88 L958 102 Z" fill="#35d39a" opacity="0.9"/>
+    <path d="M1086 114 L1094 88 L1066 102 Z" fill="#35d39a" opacity="0.9"/>
+    <!-- eyes -->
+    <circle cx="972" cy="174" r="36" fill="#06101d" stroke="#22425f" stroke-width="2"/>
+    <circle cx="1052" cy="174" r="36" fill="#06101d" stroke="#22425f" stroke-width="2"/>
+    <circle cx="972" cy="174" r="24" fill="#35d39a" opacity="0.35" filter="url(#soft2)"/>
+    <circle cx="1052" cy="174" r="24" fill="#35d39a" opacity="0.35" filter="url(#soft2)"/>
+    <circle cx="972" cy="174" r="21" fill="#35d39a"/>
+    <circle cx="1052" cy="174" r="21" fill="#35d39a"/>
+    <circle cx="972" cy="174" r="10" fill="#07101d"/>
+    <circle cx="1052" cy="174" r="10" fill="#07101d"/>
+    <circle cx="966" cy="167" r="5" fill="#eafff6"/>
+    <circle cx="1046" cy="167" r="5" fill="#eafff6"/>
+    <!-- beak -->
+    <path d="M1012 190 L994 218 L1030 218 Z" fill="#f4b860"/>
+    <!-- clock hands in lower face / chest -->
+    <path d="M1012 232 L1012 254 M1012 232 L1032 244" fill="none" stroke="#66b3ff" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="1012" cy="232" r="6" fill="#66b3ff"/>
+    <!-- feather accents -->
+    <path d="M944 252 Q972 268 1002 270 M1080 252 Q1052 268 1022 270" fill="none" stroke="#35d39a" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round"/>
+    <!-- signal dot -->
+    <circle cx="1164" cy="102" r="6" fill="#35d39a"/>
+    <circle cx="1164" cy="102" r="14" fill="none" stroke="#35d39a" stroke-opacity="0.4"/>
+    <text x="1186" y="107" fill="#7fe7c4" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">WATCHING</text>
+  </g>
+</svg>

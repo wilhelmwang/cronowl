@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="580" viewBox="0 0 1200 580" role="img" aria-label="CronOwl 架构与数据流">
+  <defs>
+    <linearGradient id="abg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/>
+      <stop offset="1" stop-color="#0b1c30"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#66b3ff"/>
+      <stop offset="1" stop-color="#35d39a"/>
+    </linearGradient>
+    <pattern id="agrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#7fb6ff" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#66b3ff"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#35d39a"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="580" fill="url(#abg)"/>
+  <rect width="1200" height="580" fill="url(#agrid)"/>
+  <rect x="24" y="24" width="1152" height="532" rx="22" fill="none" stroke="#1e3854"/>
+
+  <g font-family="'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif">
+    <text x="52" y="64" fill="#f3f8ff" font-size="24" font-weight="700">CronOwl 如何工作</text>
+    <text x="52" y="90" fill="#7f9ab8" font-size="14">没有守护进程，没有数据库：从一次 cron 节拍到一条可行动告警，只有四步。</text>
+    <rect x="972" y="46" width="172" height="30" rx="15" fill="#0c2a2a" stroke="#1f6b5d"/>
+    <text x="1058" y="66" text-anchor="middle" fill="#7fe7c4" font-size="12" font-family="ui-monospace, Consolas, monospace">4-STEP PIPELINE</text>
+  </g>
+
+  <!-- 01 TRIGGER -->
+  <g>
+    <rect x="48" y="150" width="172" height="164" rx="16" fill="#0d1e33" stroke="#294765"/>
+    <text x="68" y="180" fill="#66b3ff" font-size="11" font-weight="700" letter-spacing="1.8" font-family="ui-monospace, Consolas, monospace">01 / TRIGGER</text>
+    <circle cx="134" cy="228" r="27" fill="none" stroke="url(#accent)" stroke-width="3"/>
+    <path d="M134 211 L134 228 L147 236" fill="none" stroke="#e7f3ff" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="134" cy="228" r="4" fill="#35d39a"/>
+    <text x="134" y="280" text-anchor="middle" fill="#e7f0fb" font-size="17" font-weight="700" font-family="ui-monospace, Consolas, monospace">cron</text>
+    <text x="134" y="299" text-anchor="middle" fill="#7f9ab8" font-size="11" font-family="ui-monospace, Consolas, monospace">*/5 * * * *</text>
+  </g>
+  <line x1="222" y1="232" x2="270" y2="232" stroke="#66b3ff" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- 02 CHECKS -->
+  <g>
+    <rect x="276" y="112" width="268" height="342" rx="16" fill="#0d1e33" stroke="#294765"/>
+    <text x="296" y="143" fill="#66b3ff" font-size="11" font-weight="700" letter-spacing="1.8" font-family="ui-monospace, Consolas, monospace">02 / CHECKS</text>
+    <text x="296" y="166" fill="#e7f0fb" font-size="15" font-weight="700">一个检查只做一件事</text>
+
+    <g font-family="ui-monospace, Consolas, monospace" font-size="12.5">
+      <rect x="294" y="182" width="232" height="34" rx="8" fill="#10263f" stroke="#223d59"/>
+      <circle cx="310" cy="199" r="4" fill="#35d39a"/>
+      <text x="323" y="204" fill="#d7e7f8">http-probe.sh</text>
+      <text x="514" y="204" text-anchor="end" fill="#6f8eab" font-size="10.5">1–5m</text>
+
+      <rect x="294" y="222" width="232" height="34" rx="8" fill="#10263f" stroke="#223d59"/>
+      <circle cx="310" cy="239" r="4" fill="#66b3ff"/>
+      <text x="323" y="244" fill="#d7e7f8">cert-check.sh</text>
+      <text x="514" y="244" text-anchor="end" fill="#6f8eab" font-size="10.5">daily</text>
+
+      <rect x="294" y="262" width="232" height="34" rx="8" fill="#10263f" stroke="#223d59"/>
+      <circle cx="310" cy="279" r="4" fill="#f4b860"/>
+      <text x="323" y="284" fill="#d7e7f8">backup-freshness.sh</text>
+      <text x="514" y="284" text-anchor="end" fill="#6f8eab" font-size="10.5">10–30m</text>
+
+      <rect x="294" y="302" width="232" height="34" rx="8" fill="#10263f" stroke="#223d59"/>
+      <circle cx="310" cy="319" r="4" fill="#c99cff"/>
+      <text x="323" y="324" fill="#d7e7f8">peer-watch.sh</text>
+      <text x="514" y="324" text-anchor="end" fill="#6f8eab" font-size="10.5">2m</text>
+
+      <rect x="294" y="342" width="232" height="34" rx="8" fill="#10263f" stroke="#223d59"/>
+      <circle cx="310" cy="359" r="4" fill="#ff6b6b"/>
+      <text x="323" y="364" fill="#d7e7f8">trivy-scan.sh</text>
+      <text x="514" y="364" text-anchor="end" fill="#6f8eab" font-size="10.5">weekly</text>
+
+      <rect x="294" y="390" width="232" height="42" rx="8" fill="#0c2430" stroke="#1d5c54" stroke-dasharray="4 4"/>
+      <text x="307" y="408" fill="#7fe7c4" font-size="11">run-and-alert.sh</text>
+      <text x="307" y="423" fill="#7f9ab8" font-size="10.5">给任意 cron 任务套上失败告警</text>
+    </g>
+  </g>
+  <line x1="548" y1="256" x2="594" y2="256" stroke="#66b3ff" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- 03 CORE -->
+  <g>
+    <rect x="600" y="150" width="220" height="260" rx="16" fill="#0d1e33" stroke="#294765"/>
+    <text x="620" y="181" fill="#66b3ff" font-size="11" font-weight="700" letter-spacing="1.8" font-family="ui-monospace, Consolas, monospace">03 / CORE</text>
+    <text x="620" y="204" fill="#e7f0fb" font-size="15" font-weight="700">共享库，零重复逻辑</text>
+
+    <rect x="618" y="222" width="184" height="74" rx="10" fill="#10263f" stroke="#24415f"/>
+    <text x="632" y="246" fill="#bfe6ff" font-size="12.5" font-weight="700" font-family="ui-monospace, Consolas, monospace">lib/common.sh</text>
+    <text x="632" y="266" fill="#8ea9c5" font-size="11">配置 / 日志 / JSON 状态</text>
+    <text x="632" y="283" fill="#8ea9c5" font-size="11">冷却与去重</text>
+
+    <rect x="618" y="308" width="184" height="80" rx="10" fill="#10263f" stroke="#24415f"/>
+    <text x="632" y="332" fill="#bfe6ff" font-size="12.5" font-weight="700" font-family="ui-monospace, Consolas, monospace">lib/alert.sh</text>
+    <text x="632" y="352" fill="#8ea9c5" font-size="11">统一告警出口</text>
+    <text x="632" y="369" fill="#8ea9c5" font-size="11">企微 / 飞书 / 钉钉 / Webhook</text>
+  </g>
+  <line x1="824" y1="196" x2="860" y2="196" stroke="#66b3ff" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <line x1="824" y1="336" x2="860" y2="336" stroke="#35d39a" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+
+  <!-- 04 STATE -->
+  <g>
+    <rect x="866" y="112" width="286" height="142" rx="16" fill="#0d1e33" stroke="#294765"/>
+    <text x="886" y="142" fill="#66b3ff" font-size="11" font-weight="700" letter-spacing="1.8" font-family="ui-monospace, Consolas, monospace">04 / STATE</text>
+    <text x="886" y="165" fill="#e7f0fb" font-size="15" font-weight="700">本地 JSON 状态，可查可删</text>
+    <text x="886" y="191" fill="#8ea9c5" font-size="11.5" font-family="ui-monospace, Consolas, monospace">/var/lib/cronowl/</text>
+    <g font-family="ui-monospace, Consolas, monospace" font-size="11">
+      <rect x="886" y="203" width="116" height="24" rx="6" fill="#10263f" stroke="#223d59"/>
+      <text x="944" y="219" text-anchor="middle" fill="#bfe1ff">http_probe.json</text>
+      <rect x="1012" y="203" width="120" height="24" rx="6" fill="#10263f" stroke="#223d59"/>
+      <text x="1072" y="219" text-anchor="middle" fill="#bfe1ff">trivy_state.json</text>
+      <text x="886" y="244" fill="#6f8eab" font-size="10.5">删除状态不会触发历史告警，只会重建基线。</text>
+    </g>
+  </g>
+
+  <!-- 05 DELIVER -->
+  <g>
+    <rect x="866" y="274" width="286" height="142" rx="16" fill="#0d1e33" stroke="#235a52"/>
+    <text x="886" y="304" fill="#35d39a" font-size="11" font-weight="700" letter-spacing="1.8" font-family="ui-monospace, Consolas, monospace">05 / DELIVER</text>
+    <text x="886" y="327" fill="#e7f0fb" font-size="15" font-weight="700">只推“需要人处理”的结果</text>
+    <g font-size="11.5" fill="#a9c7e8">
+      <rect x="886" y="343" width="76" height="26" rx="7" fill="#10263f" stroke="#223d59"/>
+      <text x="924" y="360" text-anchor="middle">企业微信</text>
+      <rect x="970" y="343" width="56" height="26" rx="7" fill="#10263f" stroke="#223d59"/>
+      <text x="998" y="360" text-anchor="middle">飞书</text>
+      <rect x="1034" y="343" width="56" height="26" rx="7" fill="#10263f" stroke="#223d59"/>
+      <text x="1062" y="360" text-anchor="middle">钉钉</text>
+      <rect x="1098" y="343" width="38" height="26" rx="7" fill="#10263f" stroke="#223d59"/>
+      <text x="1117" y="360" text-anchor="middle">...</text>
+    </g>
+    <text x="886" y="393" fill="#7fe7c4" font-size="11">+ 每日 09:00 / 21:00 一页式状态日报</text>
+  </g>
+  <line x1="1010" y1="258" x2="1010" y2="270" stroke="#66b3ff" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+
+  <!-- bottom principles -->
+  <g>
+    <rect x="48" y="472" width="1104" height="62" rx="14" fill="#0a1828" stroke="#1d3450"/>
+    <text x="70" y="497" fill="#66b3ff" font-size="11" font-weight="700" letter-spacing="1.6" font-family="ui-monospace, Consolas, monospace">DESIGN RULES</text>
+    <g font-size="13" fill="#c5d8ec">
+      <text x="70" y="520">✓ 无 Agent / 无常驻进程</text>
+      <text x="305" y="520">✓ 无数据库 / 无新增监听端口</text>
+      <text x="590" y="520">✓ 只读检查 / 不自动改业务</text>
+      <text x="860" y="520">✓ DRY 演练 / 先基线再告警</text>
+    </g>
+  </g>
+</svg>
