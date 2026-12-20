@@ -26,17 +26,20 @@ flowchart TB
       cronA --> backupA[backup-freshness]
       cronA --> peerA[peer-watch]
       cronA --> trivyA[trivy-scan]
+      cronA --> wafA[waf-attack]
       httpA --> commonA[lib/common.sh]
       certA --> commonA
       backupA --> commonA
       peerA --> commonA
       trivyA --> commonA
+      wafA --> commonA
       commonA --> alertA[lib/alert.sh]
       httpA --> stateA[(/var/lib/cronowl)]
       certA --> stateA
       backupA --> stateA
       peerA --> stateA
       trivyA --> stateA
+      wafA --> stateA
       digestA[digest/daily.sh] --> stateA
       digestA --> alertA
       cronA -.->|可选 v0.2| patrolA[agent/patrol.sh]
@@ -60,6 +63,7 @@ flowchart TB
 | `checks/backup-freshness.sh` | 最新备份时间与 gzip 完整性 |
 | `checks/peer-watch.sh` | 对端主机反向探测与连续失败阈值 |
 | `checks/trivy-scan.sh` | 容器镜像漏洞周检与降噪 |
+| `checks/waf-attack.sh` | 可选：只读聚合 SafeLine（雷池）WAF 攻击日志，按窗口合并并给出三分支处置建议 |
 | `digest/daily.sh` | 汇总本机状态为日报 |
 | `agent/patrol.sh` | 可选：cron 唤起外部 Agent，汇总状态与主机信号后只推送可行动结论 |
 | `agent/patrol-prompt.md` | Agent 巡检提示词：约束输出 `SILENT` 或一条“说人话”告警 |
@@ -116,7 +120,21 @@ flowchart TB
 
 只在以下情况告警：新增可修复漏洞、扫描失败、首次建立基线、超过 28 天的待办提醒。状态按 `仓库|CVE|包` 比对，镜像版本升级不会把旧漏洞重复当成新增。
 
-## 7. 可选 Agent 后台巡检（v0.2）
+## 7. WAF 攻击监测（v0.3 可选，SafeLine 适配器）
+
+`checks/waf-attack.sh` 面向部署了 SafeLine（雷池）WAF 的入口机，默认只读，不修改 WAF 规则、不自动封禁 IP、不开启 SafeLine webhook：
+
+1. 通过 `docker exec safeline-pg psql -U safeline-ce -d safeline-ce` 查询 `mgt_detect_log_basic` 表（`id, created_at, src_ip, country, attack_type, rule_id, action, risk_level, url_path`）；
+2. 首次运行只记录 `max(id)` 到 `waf_attack.offset` 作为基线，历史攻击不补推；
+3. 之后只统计 `id > offset` 的新攻击，按 `WAF_MIN_INTERVAL`（默认 1800 秒）攒批，窗口内不推进 offset，避免攻击刷屏；
+4. 将结果聚合成一条人话告警：总数、拦截/未拦截、Top3 来源 IP/国家、Top3 类型、Top2 路径；并按三分支给出不同结论与处理建议（全部拦住 / 部分未拦住 / 一次都没拦住）；
+5. 只有告警发送成功才推进 offset 与 `waf_attack.last`；发送失败保留原位点，下一轮重试；
+6. 数据库读取失败会写 `waf_attack.json` 为 `FAIL` 并按 `WAF_FAIL_COOLDOWN` 冷却发送告警，避免“监控本身坏了却没人知道”；
+7. `DRY=1` + `WAF_FROM_ID=<id>` 可在不改状态下演练预览。
+
+状态文件：`waf_attack.offset`、`waf_attack.last`、`waf_attack.json`；可用 `WAF_VOLUME_REMIND` 控制批量扫描提醒阈值。
+
+## 8. 可选 Agent 后台巡检（v0.2）
 
 `agent/patrol.sh` 是可选模块，不配置 `OWL_AGENT_CMD` 时直接退出，不影响 v0.1 的无 Agent 核心检查。
 
@@ -127,9 +145,9 @@ flowchart TB
 5. 脚本做消息哈希 + 冷却去重，通过 `lib/alert.sh` 发送，并写入 `agent_patrol.json`；
 6. Agent 超时、非零退出或空输出都会单独告警，避免“巡检静默失败”。
 
-## 8. 安全边界
+## 9. 安全边界
 
-- 检查脚本只读系统状态和网络，不写业务配置；
+- 检查脚本只读系统状态和网络，不写业务配置；WAF 模块仅执行 `SELECT`，不修改 SafeLine 规则、不自动封禁 IP、不读取 SafeLine 管理端口令；
 - 安装脚本默认 dry-run，不自动改 crontab；
 - 凭据只存在 root 600 的 `cronowl.env`；
 - 不提供 Web 服务，默认不新增监听端口；

@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-20
+
+### Added
+
+- `checks/waf-attack.sh`: read-only SafeLine (雷池) WAF attack log monitor. Queries SafeLine PostgreSQL via `docker exec psql`, records a first-run baseline, batches new attacks into one plain-language alert per `WAF_MIN_INTERVAL`, and distinguishes all blocked / partially unblocked / none blocked with different next steps.
+- WAF attack monitor guardrails: offset advances only after a successful alert send; quiet-window attacks accumulate without moving the offset; database read failures send a cooldown-limited alert; `DRY=1` + `WAF_FROM_ID` allow safe previews without state changes.
+- WAF configuration options: `WAF_DOCKER`, `WAF_PG_CONTAINER`, `WAF_PG_USER`, `WAF_PG_DB`, `WAF_MIN_INTERVAL`, `WAF_VOLUME_REMIND`, `WAF_FAIL_COOLDOWN`.
+- `tests/waf-attack-smoke.sh`: offline smoke test covering baseline, batching, all-blocked, partial-unblocked, none-blocked preview, and database read failure paths.
+- README sections for WAF attack triage, real alert examples, configuration, cron entry, and safety boundaries; architecture and alert catalog updated.
+
 ## [0.2.1] - 2026-12-20
 
 ### Fixed

@@ -44,7 +44,7 @@
 
   <!-- 02 CHECKS -->
   <g>
-    <rect x="276" y="112" width="268" height="342" rx="16" fill="#0d1e33" stroke="#294765"/>
+    <rect x="276" y="112" width="268" height="360" rx="16" fill="#0d1e33" stroke="#294765"/>
     <text x="296" y="143" fill="#66b3ff" font-size="11" font-weight="700" letter-spacing="1.8" font-family="ui-monospace, Consolas, monospace">02 / CHECKS</text>
     <text x="296" y="166" fill="#e7f0fb" font-size="15" font-weight="700">一个检查只做一件事</text>
 
@@ -74,9 +74,14 @@
       <text x="323" y="364" fill="#d7e7f8">trivy-scan.sh</text>
       <text x="514" y="364" text-anchor="end" fill="#6f8eab" font-size="10.5">weekly</text>
 
-      <rect x="294" y="390" width="232" height="42" rx="8" fill="#0c2430" stroke="#1d5c54" stroke-dasharray="4 4"/>
-      <text x="307" y="408" fill="#7fe7c4" font-size="11">run-and-alert.sh</text>
-      <text x="307" y="423" fill="#7f9ab8" font-size="10.5">给任意 cron 任务套上失败告警</text>
+      <rect x="294" y="382" width="232" height="34" rx="8" fill="#10263f" stroke="#223d59"/>
+      <circle cx="310" cy="399" r="4" fill="#58c4dd"/>
+      <text x="323" y="404" fill="#d7e7f8">waf-attack.sh</text>
+      <text x="514" y="404" text-anchor="end" fill="#6f8eab" font-size="10.5">5m · optional</text>
+
+      <rect x="294" y="424" width="232" height="38" rx="8" fill="#0c2430" stroke="#1d5c54" stroke-dasharray="4 4"/>
+      <text x="307" y="440" fill="#7fe7c4" font-size="11">run-and-alert.sh</text>
+      <text x="307" y="455" fill="#7f9ab8" font-size="10.5">给任意 cron 任务套上失败告警</text>
     </g>
   </g>
   <line x1="548" y1="256" x2="594" y2="256" stroke="#66b3ff" stroke-width="2.5" marker-end="url(#arrow)"/>
@@ -136,13 +141,13 @@
 
   <!-- bottom principles -->
   <g>
-    <rect x="48" y="472" width="1104" height="62" rx="14" fill="#0a1828" stroke="#1d3450"/>
-    <text x="70" y="497" fill="#66b3ff" font-size="11" font-weight="700" letter-spacing="1.6" font-family="ui-monospace, Consolas, monospace">DESIGN RULES</text>
+    <rect x="48" y="484" width="1104" height="62" rx="14" fill="#0a1828" stroke="#1d3450"/>
+    <text x="70" y="509" fill="#66b3ff" font-size="11" font-weight="700" letter-spacing="1.6" font-family="ui-monospace, Consolas, monospace">DESIGN RULES</text>
     <g font-size="13" fill="#c5d8ec">
-      <text x="70" y="520">✓ 核心无 Agent / 无守护进程</text>
-      <text x="305" y="520">✓ 无数据库 / 无新增监听端口</text>
-      <text x="590" y="520">✓ 只读检查 / 不自动改业务</text>
-      <text x="860" y="520">✓ DRY 演练 / 先基线再告警</text>
+      <text x="70" y="532">✓ 核心无 Agent / 无守护进程</text>
+      <text x="305" y="532">✓ 无数据库 / 无新增监听端口</text>
+      <text x="590" y="532">✓ 只读检查 / 不自动改业务</text>
+      <text x="860" y="532">✓ DRY 演练 / 先基线再告警</text>
     </g>
   </g>
 </svg>

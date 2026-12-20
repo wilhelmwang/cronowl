@@ -24,6 +24,8 @@ jobs:
         run: bash tests/smoke.sh
       - name: Agent patrol smoke test
         run: bash tests/agent-patrol-smoke.sh
+      - name: WAF attack smoke test
+        run: bash tests/waf-attack-smoke.sh
       - name: Secret scan
         uses: gitleaks/gitleaks-action@v2
         env:

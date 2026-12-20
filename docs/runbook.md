@@ -117,7 +117,46 @@ rm -f /var/lib/cronowl/agent_patrol_hash /var/lib/cronowl/cooldown_agent_patrol
 
 安全说明：`OWL_AGENT_CMD` 由 root 所有的 `cronowl.env` 决定，不要配置不可信的脚本；Agent 只收到状态摘要和主机信号，不会收到配置中的密钥。暂时关闭 Agent 巡检时把 `OWL_AGENT_CMD=""` 并删除对应 cron 行即可。
 
-## 8. 备份与安全
+## 8. WAF 攻击监测（v0.3 可选，需 SafeLine / 雷池）
+
+该模块默认只读调用本机 SafeLine 的 PostgreSQL 容器，适用于入口机。先确认容器名、数据库名与表结构未改：
+
+```bash
+docker exec safeline-pg psql -U safeline-ce -d safeline-ce -Atc \
+  "SELECT COALESCE(max(id),0) FROM mgt_detect_log_basic;"
+```
+
+配置见 `/etc/cronowl/cronowl.env` 的 `WAF_*` 变量（模板已给出默认值）。先演练，再入 cron：
+
+```bash
+# 首次基线（不写状态）
+DRY=1 OWL_CONFIG=/etc/cronowl/cronowl.env /opt/cronowl/checks/waf-attack.sh
+
+# 预览从 id=0 开始的所有攻击（只读，不改状态、不发真实告警）
+DRY=1 WAF_FROM_ID=0 OWL_CONFIG=/etc/cronowl/cronowl.env /opt/cronowl/checks/waf-attack.sh
+
+# 用独立状态目录跑一遍首次基线
+OWL_STATE_DIR=/tmp/cronowl-waf-drill OWL_CONFIG=/etc/cronowl/cronowl.env /opt/cronowl/checks/waf-attack.sh
+```
+
+```cron
+*/5 * * * * OWL_CONFIG=/etc/cronowl/cronowl.env /opt/cronowl/checks/waf-attack.sh >/dev/null 2>&1
+```
+
+排障：
+
+```bash
+jq . /var/lib/cronowl/waf_attack.json
+cat /var/lib/cronowl/waf_attack.offset /var/lib/cronowl/waf_attack.last
+tail -n 30 /var/log/cronowl.log | grep WAF_ATTACK
+```
+
+- 状态为 `FAIL` 且日志有 `WAF_ATTACK_FAIL`：检查 `safeline-pg` 是否在运行、`WAF_PG_DB` 与 `mgt_detect_log_basic` 是否仍存在；读取失败不会推进 offset，修复后自动重试。
+- 新攻击在 `WAF_MIN_INTERVAL` 静默窗口内只累积不发送，状态为 `BUFFERED`，offset 不推进；下一窗口一起发出。
+- 发送失败时 offset 不推进，下一轮重试；不要手工改 offset，除非确认要跳过/重放攻击记录（`WAF_FROM_ID` 可用于临时演练）。
+- 本模块不修改 SafeLine 规则、不自动封禁 IP、不启用 SafeLine webhook；管理口只应监听回环，公网只暴露业务端口。
+
+## 9. 备份与安全
 
 - `cronowl.env` 与 `site.conf` 必须 `chmod 600`，属主 root；
 - 不要把状态目录、日志、配置文件纳入公开仓库；

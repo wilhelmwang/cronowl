@@ -1,11 +1,12 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="CronOwl — 轻量、cron 驱动的服务器监控与告警工具，v0.2 可选 Agent 后台巡检" width="100%">
+  <img src="assets/banner.svg" alt="CronOwl — 轻量、cron 驱动的服务器监控与告警工具，v0.3 新增 WAF 攻击监测与分诊" width="100%">
 </p>
 
 <p align="center">
   <a href="https://github.com/wilhelmwang/cronowl/actions/workflows/ci.yml"><img src="https://github.com/wilhelmwang/cronowl/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-35d39a?style=flat-square" alt="License: Apache-2.0"></a>
-  <img src="https://img.shields.io/badge/version-v0.2.1-66b3ff?style=flat-square" alt="Version: v0.2.1">
+  <img src="https://img.shields.io/badge/version-v0.3.0-66b3ff?style=flat-square" alt="Version: v0.3.0">
+  <img src="https://img.shields.io/badge/WAF-SafeLine%20triage-35d39a?style=flat-square" alt="WAF: SafeLine attack triage">
   <img src="https://img.shields.io/badge/core-agentless-f4b860?style=flat-square" alt="Core: Agentless">
   <img src="https://img.shields.io/badge/agent%20patrol-optional-9b7bff?style=flat-square" alt="Optional Agent patrol">
   <img src="https://img.shields.io/badge/daemon-none-8b9bb4?style=flat-square" alt="No daemon">
@@ -15,14 +16,14 @@
 # CronOwl｜轻量、cron 驱动的服务器监控与告警工具
 
 > **每个 cron 节拍，都替小团队睁着眼。**  
-> *CronOwl — lightweight, cron-driven server monitoring & alerting for HTTP, TLS certificates, backups, hosts, cron jobs, and container images. Core checks are agentless; optional Agent patrol arrives in v0.2.*
+> *CronOwl — lightweight, cron-driven server monitoring & alerting for HTTP, TLS certificates, backups, hosts, cron jobs, container images, and SafeLine WAF attack logs. Core checks are agentless; optional Agent patrol arrives in v0.2; read-only WAF attack triage arrives in v0.3.*
 
-**轻量、cron 驱动的自托管运维监控与告警工具集；核心检查无 Agent、无常驻进程，v0.2 起提供可选的 Agent 后台定时巡检。**  
-它不造监控平台，只解决小团队最容易被拖垮的几件事：**网站挂了、证书过期了、备份停了、任务失败了、镜像漏洞不知道先修哪个。**
+**轻量、cron 驱动的自托管运维监控与告警工具集；核心检查无 Agent、无常驻进程，v0.2 起提供可选的 Agent 后台定时巡检，v0.3 新增只读的 SafeLine（雷池）WAF 攻击监测与分诊。**  
+它不造监控平台，只解决小团队最容易被拖垮的几件事：**网站挂了、证书过期了、备份停了、任务失败了、镜像漏洞不知道先修哪个、网站天天被扫描却不知道有没有漏拦。**
 
 CronOwl 面向没有专职 SRE、也不想维护一整套 Prometheus + Grafana + Alertmanager 的 1–10 台云主机团队。它只有可读可改的 Shell 脚本和本地 JSON 状态文件：用 cron 定时巡检，把“需要人处理”的结果推送到企业微信 / 飞书 / 钉钉 / Webhook。
 
-> 当前版本：`v0.2.1`。v0.1 的核心检查继续无 Agent、无守护进程；v0.2 新增**可选的 Agent 后台定时巡检**，在 cron 检查之上增加一层自然语言汇总与行动建议，不配置则不启用。
+> 当前版本：`v0.3.0`。v0.1 的核心检查继续无 Agent、无守护进程；v0.2 新增**可选的 Agent 后台定时巡检**；v0.3 新增**只读的 WAF 攻击日志聚合与分诊**（SafeLine / 雷池适配器），不配置则不启用。
 
 ---
 
@@ -34,6 +35,7 @@ CronOwl 面向没有专职 SRE、也不想维护一整套 Prometheus + Grafana +
 - 证书只剩三天有效期，才发现自动续期早就静默失败；
 - 备份任务每天“正常退出”，真正恢复时才发现最新文件停在两周前；
 - Trivy 每周推来 1000+ 条漏洞，没人看得完，最后一条也不处理；
+- WAF 日志里每天都有扫描和攻击，要么全静音，要么把原始日志刷满群，漏没漏拦反而没人看清；
 - 想上的监控平台，部署成本比业务本身还高。
 
 CronOwl 的做法很朴素：**用 cron 跑小而专注的 Shell 检查，把状态落到本地 JSON，只在需要人行动时说话。**
@@ -42,22 +44,24 @@ CronOwl 的做法很朴素：**用 cron 跑小而专注的 Shell 检查，把状
   <img src="assets/architecture.svg" alt="CronOwl 架构与数据流：cron → checks → lib → JSON 状态 / 告警通道" width="100%">
 </p>
 
-### 七个核心亮点
+### 八个核心亮点
 
 - 🪶 **极简到近乎“无架构”**  
   核心检查无 Agent、无常驻进程、无数据库、无新增监听端口。只依赖 `bash`、`cron`、`curl`、`jq`、`openssl`、`python3` 等基础工具；几台云主机的小团队，把 `lib/`、`checks/`、`digest/` 拷过去、配好 cron 就能跑。
 - 🗣️ **告警讲人话，固定给下一步**  
   每条告警都回答四个问题：**哪里、什么时候、发生了什么、怎么办**；恢复有通知，技术细节收在“详情”里。真实告警示例就在下面，不把“CPU 曲线图”甩给值班人自行体会。
+- 🛡️ **v0.3：WAF 攻击监测与分诊，不是只报“被攻击”**  
+  只读接入 SafeLine（雷池）攻击日志：首次只建基线、30 分钟攒批、成功才推进位点；一条告警讲清楚“多少次、拦住/没拦住、谁在打、打哪里”，并按**全拦 / 部分漏拦 / 全没拦**给出不同处理动作。不自动封 IP、不改 WAF 规则。
 - 🤖 **v0.2：可选 Agent 后台定时巡检**  
   cron 定时唤起外部 Agent CLI，读取 CronOwl 状态与主机信号，只在发现需要人处理的问题时推一条自然语言巡检结论；`SILENT` 时保持安静，不常驻、不自动改配置，不配置就不启用。
 - 🔇 **降噪内建，不靠人肉过滤**  
-  冷却时间、连续失败阈值、首次基线、状态比对、28 天月度待办、Agent 同消息去重……这些“让人不厌烦”的规则写进脚本，而不是写在值班表里。
-- 🛡️ **不只盯 HTTP 存活**  
-  内置 5 类高频检查：HTTP 探活、TLS 证书、备份时效与 gzip 完整性、对端主机互监、容器镜像漏洞周检；再加 cron 任务失败包装、一页式日报和可选的 Agent 巡检。
+  冷却时间、连续失败阈值、首次基线、状态比对、28 天月度待办、WAF 静默窗口攒批、Agent 同消息去重……这些“让人不厌烦”的规则写进脚本，而不是写在值班表里。
+- 🛰️ **不只盯 HTTP 存活**  
+  内置 5 类核心检查：HTTP 探活、TLS 证书、备份时效与 gzip 完整性、对端主机互监、容器镜像漏洞周检；另加 SafeLine WAF 攻击日志聚合与分诊、cron 任务失败包装、一页式日报和可选的 Agent 巡检。
 - 🧪 **默认安全、可演练、可审计**  
-  安装脚本默认 dry-run、不自动改 crontab；检查默认只读、不自动重启业务；支持 `DRY=1` 与 `ALERT_DRY_RUN=1`，可以拿测试配置跑完整个链路，不必拿生产群做实验。
+  安装脚本默认 dry-run、不自动改 crontab；检查默认只读、不自动重启业务；WAF 模块只执行 `SELECT`；支持 `DRY=1` 与 `ALERT_DRY_RUN=1`，可以拿测试配置跑完整个链路，不必拿生产群做实验。
 - 🧬 **来自真实双机生产，而不是 demo 拼盘**  
-  双机反向探活、企微 access token 缓存与失效重试、备份文件完整性校验、Trivy 去重口径和跨周状态对比，都是在真实故障场景里打磨出来的约束。
+  双机反向探活、企微 access token 缓存与失效重试、备份文件完整性校验、Trivy 去重口径、WAF 攻击攒批与三分支处置、跨周状态对比，都是在真实故障和攻击日志里打磨出来的约束。
 
 ---
 
@@ -82,9 +86,10 @@ CronOwl 的做法很朴素：**用 cron 跑小而专注的 Shell 检查，把状
 | [`checks/backup-freshness.sh`](checks/backup-freshness.sh) | 备份断更、文件损坏 | 找最新备份文件，检查年龄 + 可选 `gzip -t` 完整性 | 每 10–30 分钟 |
 | [`checks/peer-watch.sh`](checks/peer-watch.sh) | 本机挂了谁来发现？ | 反向探测对端主机；连续 N 次失败才告警，恢复后通知 | 每 2 分钟 |
 | [`checks/trivy-scan.sh`](checks/trivy-scan.sh) | 容器镜像漏洞太多，不知道先修哪个 | 周检在跑镜像；唯一 CVE 去重、可修复/无补丁/闭源/已接受分类、仅提醒新增可修复项 | 每周日 |
+| [`checks/waf-attack.sh`](checks/waf-attack.sh) | 网站被扫描/攻击，不知道有没有漏拦、要不要处理 | 只读 SafeLine（雷池）攻击日志；首次建基线、30 分钟攒批、全拦/部分漏/全没拦三分支人话建议；成功才推进位点 | 每 5 分钟（SafeLine 入口机） |
 | [`lib/run-and-alert.sh`](lib/run-and-alert.sh) | 已有备份/清理脚本静默失败 | 给任意 cron 任务套失败告警：任务名、退出码、输出尾部，30 分钟抑制 | 按任务 |
 | [`lib/alert.sh`](lib/alert.sh) | 告警渠道各不相同 | 统一出口：企微自建应用 / 群机器人 / 飞书 / 钉钉 / 通用 Webhook | 被各检查调用 |
-| [`digest/daily.sh`](digest/daily.sh) | 每天想快速知道整体状态 | 汇总 HTTP / 证书 / 备份 / 对端 / Agent 巡检状态成一篇日报，可推送 | 09:00 / 21:00 |
+| [`digest/daily.sh`](digest/daily.sh) | 每天想快速知道整体状态 | 汇总 HTTP / 证书 / 备份 / 对端 / WAF 攻击 / Agent 巡检状态成一篇日报，可推送 | 09:00 / 21:00 |
 | [`agent/patrol.sh`](agent/patrol.sh) | v0.2 可选：让 Agent 在后台定时汇总巡检 | cron 唤起外部 Agent CLI，读状态/主机信号，只推可行动结论；同消息去重，失败单独告警 | 每 30 分钟（可选） |
 
 ### 目录结构
@@ -95,9 +100,9 @@ cronowl/
 │   ├── patrol.sh            # v0.2 可选：Agent 后台定时巡检入口
 │   └── patrol-prompt.md     # 巡检提示词：输出 SILENT 或一条“说人话”告警
 ├── assets/                  # README 横幅、架构图、演示页截图
-├── checks/                  # 五类检查脚本，一个检查只做一件事
+├── checks/                  # 核心检查 + 可选 WAF 攻击监测，一个检查只做一件事
 ├── config/
-│   ├── cronowl.env.example  # 主配置模板：主机名、通道、状态目录、Agent 巡检
+│   ├── cronowl.env.example  # 主配置模板：主机名、通道、状态目录、Agent 巡检、WAF
 │   └── site.example.conf    # 站点配置模板：HTTP / 证书 / 备份 / 对端目标
 ├── digest/daily.sh          # 每日状态汇总
 ├── docs/
@@ -115,9 +120,10 @@ cronowl/
 │   └── run-and-alert.sh     # cron 任务失败包装器
 ├── tests/
 │   ├── smoke.sh             # 核心检查冒烟测试
-│   └── agent-patrol-smoke.sh # Agent 巡检离线冒烟测试
+│   ├── agent-patrol-smoke.sh # Agent 巡检离线冒烟测试
+│   └── waf-attack-smoke.sh  # WAF 攻击监测离线冒烟测试
 ├── install.sh               # 默认 dry-run 的安全安装脚本
-└── VERSION                  # 当前版本：0.2.1
+└── VERSION                  # 当前版本：0.3.0
 ```
 
 ---
@@ -257,6 +263,98 @@ pg_dump: error: connection to server failed: FATAL: too many connections
 ```
 
 还有 Trivy 漏洞降噪告警与 Agent 巡检告警见下文；更多模板在 [`docs/alert-catalog.md`](docs/alert-catalog.md)。
+
+---
+
+## 🛡️ v0.3 新功能：WAF 攻击监测与分诊
+
+安全告警最烦的不是“没有告警”，而是两种极端：WAF 原始日志一条条刷屏，或者为了安静把通知全关了。CronOwl 的 `checks/waf-attack.sh` 做的是 **SafeLine（雷池）攻击日志的“翻译 + 分诊”**：不直接转发原始日志，而是把一段时间窗口里的攻击压成一条人话，告诉你**有没有漏拦、要不要处理**。
+
+```text
+cron（每 5 分钟）
+  └─ checks/waf-attack.sh（只读）
+       ├─ docker exec safeline-pg psql → mgt_detect_log_basic
+       ├─ 首次只记 max(id) 基线；之后只看 id > offset 的新攻击
+       ├─ 30 分钟攒批（窗口内不推进 offset，不刷屏）
+       ├─ 聚合：总数 / 拦截数 / Top 来源 IP+国家 / Top 攻击类型 / Top 路径
+       └─ 三分支人话结论 → lib/alert.sh → 发送成功才推进 offset
+```
+
+- **只读，不动 WAF**：只执行 `SELECT`，不改规则、不自动封 IP、不开启 SafeLine webhook；WAF 管理口继续只监听回环，公网只暴露业务端口。
+- **首次只建基线**：第一次运行只记录当前 `max(id)`，不会把历史攻击一次性补推。
+- **30 分钟攒批，不刷屏**：`WAF_MIN_INTERVAL=1800` 内的新攻击只累计不发送；发送成功才推进位点，失败下一轮重试，攻击不丢。
+- **三分支处置建议**：全拦 → 一般不用处理；部分漏拦 → 筛“已放行/仅记录”确认误报还是真攻击；全没拦 → 立刻看攻击日志并确认后端。
+- **监控自身不静默**：读不到 WAF 日志时发送「WAF 攻击日志读取失败」，1 小时冷却，不让“库连不上”被当成“今天很安全”。
+- **和 HTTP 探活配合**：对经过 WAF 的公网页面配 `HTTP_TARGETS`；WAF 误拦或弹挑战页返回 403/468 时，`http-probe.sh` 会因状态码不符直接告警，补齐“攻击日志 + 页面可用性”两条线。
+- **可演练**：`DRY=1 WAF_FROM_ID=0 ...` 预览告警，不改状态、不发真实消息。
+
+### 真实告警示例（全拦分支）
+
+```text
+【CronOwl 安全告警】网站被扫描攻击，WAF 已全部拦住
+- 主机：edge-01.example.com（edge）
+- 时间：12-20 21:10 ~ 12-20 21:40
+- 新增攻击：18 次（已拦截 18 次，未拦截 0 次）
+- 来源 Top3：203.0.113.10（美国，9 次）、198.51.100.7（德国，6 次）、192.0.2.25（新加坡，3 次）
+- 类型 Top3：敏感路径/漏洞扫描 12 次、SQL 注入 4 次、跨站脚本(XSS) 2 次
+- 目标路径 Top2：/wp-login.php（8 次）、/api/login（4 次）
+- 影响：18 次全部被拦住，没有进到后端。这类扫描每天都有，多为自动化工具在探测，不用慌
+- 处理：一般不用处理。想看详情登录 WAF 后台「攻击日志」，按来源 IP 或路径搜索即可；如果同一 IP 反复出现，考虑在 WAF 或防火墙临时封禁。
+```
+
+> 示例中的来源 IP 均为文档保留地址（`203.0.113.0/24`、`198.51.100.0/24`、`192.0.2.0/24`），非真实攻击来源。
+
+### 三个分支，处理动作不一样
+
+| 场景 | 告警首行 | 给值班人的动作 |
+|---|---|---|
+| 全部拦住（`unblocked=0`） | 网站被扫描攻击，WAF 已全部拦住 | 一般不用处理；同一 IP 反复出现再考虑临时封禁 |
+| 部分没拦住 | 网站遭到攻击，WAF 有 N 次没拦住 | 登录后台筛“已放行/仅记录”逐条看：误报调规则，真攻击封 IP 并查后端日志 |
+| 一次都没拦住 | 网站遭到攻击，WAF 一次都没拦住 | 立刻查攻击日志、确认后端有没有被打到，必要时先封来源 IP |
+
+单批攻击达到 `WAF_VOLUME_REMIND`（默认 200）次时，还会追加一条“批量提醒”，提示可能是批量扫描。部分漏拦时的告警长这样：
+
+```text
+【CronOwl 安全告警】网站遭到攻击，WAF 有 4 次没拦住
+- 主机：edge-01.example.com（edge）
+- 时间：12-20 21:40
+- 新增攻击：15 次（已拦截 11 次，未拦截 4 次）
+- 来源 Top3：203.0.113.10（美国，8 次）、198.51.100.7（德国，5 次）、192.0.2.25（新加坡，2 次）
+- 类型 Top3：SQL 注入 9 次、敏感路径/漏洞扫描 5 次、跨站脚本(XSS) 1 次
+- 目标路径 Top2：/api/login（10 次）、/wp-login.php（5 次）
+- 影响：其中 11 次已拦住，4 次没有拦截（放行或仅记录），需要确认是误报还是真被打进来了
+- 处理：登录 WAF 后台 → 攻击日志，筛选“已放行/仅记录”逐条查看；确认是误报就调整规则，是真攻击就封禁来源 IP 并排查后端日志。
+```
+
+### 配置与启用
+
+在 SafeLine 入口机的 `/etc/cronowl/cronowl.env` 中配置（大多数情况默认值即可）：
+
+```bash
+WAF_DOCKER="docker"
+WAF_PG_CONTAINER="safeline-pg"
+WAF_PG_USER="safeline-ce"
+WAF_PG_DB="safeline-ce"
+WAF_MIN_INTERVAL="1800"      # 攒批窗口：30 分钟最多一条
+WAF_VOLUME_REMIND="200"      # 单批达到 200 次追加批量扫描提醒
+WAF_FAIL_COOLDOWN="3600"     # WAF 日志读取失败告警的冷却时间
+```
+
+先演练，再入 cron：
+
+```bash
+# 首次基线演练（不写状态）
+DRY=1 OWL_CONFIG=/etc/cronowl/cronowl.env /opt/cronowl/checks/waf-attack.sh
+
+# 预览从 id=0 开始的所有攻击（只读，不发真实告警、不改状态）
+DRY=1 WAF_FROM_ID=0 OWL_CONFIG=/etc/cronowl/cronowl.env /opt/cronowl/checks/waf-attack.sh
+```
+
+```cron
+*/5 * * * * OWL_CONFIG=/etc/cronowl/cronowl.env /opt/cronowl/checks/waf-attack.sh >/dev/null 2>&1
+```
+
+> 该模块依赖宿主机能执行 `docker exec safeline-pg psql ...`，只查询 SafeLine 的攻击日志表，不读取 WAF 管理账号，也不修改任何 WAF 配置。如果 SafeLine 升级后改了容器名或表结构，脚本会发「WAF 攻击日志读取失败」告警，改 `WAF_PG_*` 即可。详细排障见 [`docs/runbook.md`](docs/runbook.md)。
 
 ---
 
@@ -404,6 +502,8 @@ sudo apt-get install -y docker.io
 trivy --version
 ```
 
+如需启用 WAF 攻击监测（v0.3），入口机需要有运行中的 SafeLine（雷池）及其 `safeline-pg` 容器，宿主机能执行 `docker exec`；其他环境不需要安装 Docker。
+
 > 脚本使用 GNU 工具链（`date -d`、`stat -c`、`gzip -t`、`flock` 等），推荐 Debian / Ubuntu 等 Linux 发行版。
 
 ### 2. 获取代码并安装
@@ -452,6 +552,9 @@ ALERT_DRY_RUN=1 OWL_CONFIG=/etc/cronowl/cronowl.env /opt/cronowl/checks/http-pro
 
 # Agent 后台巡检演练（v0.2 可选，需先配置 OWL_AGENT_CMD）
 DRY=1 OWL_CONFIG=/etc/cronowl/cronowl.env /opt/cronowl/agent/patrol.sh
+
+# WAF 攻击监测演练（v0.3 可选，SafeLine 入口机）
+DRY=1 OWL_CONFIG=/etc/cronowl/cronowl.env /opt/cronowl/checks/waf-attack.sh
 ```
 
 ### 5. 配置 cron
@@ -472,6 +575,12 @@ Trivy 周扫示例（按需启用）：
   /opt/cronowl/checks/trivy-scan.sh >/dev/null 2>&1
 ```
 
+WAF 攻击监测示例（按需启用，仅 SafeLine 入口机）：
+
+```cron
+*/5 * * * * OWL_CONFIG=/etc/cronowl/cronowl.env /opt/cronowl/checks/waf-attack.sh >/dev/null 2>&1
+```
+
 给已有备份 / 清理脚本套上失败告警：
 
 ```cron
@@ -481,7 +590,23 @@ Trivy 周扫示例（按需启用）：
 
 > `OWL_CONFIG` 默认为 `/etc/cronowl/cronowl.env`，如果使用默认路径可以省略；显式写出便于多实例或多环境部署。
 
-### 6. 可选：启用 Agent 后台定时巡检（v0.2）
+### 6. 可选：启用 WAF 攻击监测（v0.3，SafeLine 入口机）
+
+```bash
+# 先确认本机能只读查询 SafeLine 攻击日志
+docker exec safeline-pg psql -U safeline-ce -d safeline-ce -Atc \
+  "SELECT COALESCE(max(id),0) FROM mgt_detect_log_basic;"
+
+# 首次运行只建立基线；DRY=1 不写状态
+DRY=1 OWL_CONFIG=/etc/cronowl/cronowl.env /opt/cronowl/checks/waf-attack.sh
+
+# 确认无误后加入 root crontab（每 5 分钟检查，30 分钟最多一条告警）
+*/5 * * * * OWL_CONFIG=/etc/cronowl/cronowl.env /opt/cronowl/checks/waf-attack.sh >/dev/null 2>&1
+```
+
+WAF 模块只读、不改规则、不自动封禁 IP；`WAF_*` 配置默认值适配标准 SafeLine 容器名，如果改过容器名/库名请同步修改 `/etc/cronowl/cronowl.env`。
+
+### 7. 可选：启用 Agent 后台定时巡检（v0.2）
 
 ```bash
 # 先确认 OWL_AGENT_CMD 能从 stdin 读提示词并向 stdout 输出结论
@@ -519,6 +644,7 @@ git clone https://github.com/wilhelmwang/cronowl.git && cd cronowl
 - 对端互监：<peer name|url|expect_code；不启用写 none>
 - 告警通道：<wecom-app | webhook | dry-run-only>；密钥从环境变量或临时文件读取，禁止回显和提交到 Git
 - 是否启用 Trivy 周扫：<yes | no>
+- 是否启用 WAF 攻击监测（v0.3，仅 SafeLine 入口机）：<yes | no | 先不启用>；如启用，先确认本机有 safeline-pg 且能只读查询，不要改 WAF 配置
 - 是否启用 Agent 后台巡检（v0.2）：<yes | no | 先不启用>；如启用，OWL_AGENT_CMD 用我提供的命令，不要自行安装或登录 Agent CLI
 - 是否允许直接写入配置和 root crontab：<yes | 先给计划等我确认>
 - 额外约束：<维护窗口、禁止改动项、已有配置路径等；没有写无>
@@ -531,10 +657,11 @@ git clone https://github.com/wilhelmwang/cronowl.git && cd cronowl
 5. 生成配置：填写 /etc/cronowl/cronowl.env 与 /etc/cronowl/site.conf，保持属主 root、权限 600；使用 bash -n 校验两个配置文件。告警通道优先使用我提供的最小权限凭据；如果凭据缺失，写入 ALERT_DRY_RUN=1 并在报告中标记“真实告警待配置”，不要伪造或用明文密钥占位。Trivy 的 TRIVY_ACCEPTED_CVES 和 TRIVY_CLOSED_PATTERNS 只有在我明确给出时才填写。
 6. 先本地验证，再碰生产：运行 bash tests/smoke.sh，必须看到 SMOKE_OK；然后对每个已启用检查设置 ALERT_DRY_RUN=1 手动运行一次（Trivy 额外设置 DRY=1），检查退出码、终端输出和 /var/lib/cronowl/ 下的 JSON 状态文件。Trivy 首次运行只建立基线，不要把存量漏洞当成新增告警。告警通道先用 ALERT_DRY_RUN=1 运行 lib/alert.sh --test；凭据齐全且允许真实发送时，只发送一条真实测试消息确认。
 7. 配置 cron：备份 root crontab 后，用 `# >>> cronowl >>>` 和 `# <<< cronowl <<<` 标记块幂等写入，保留原有条目、不产生重复行；按 README 的示例频率配置 HTTP、证书、备份、对端互监、日报，以及启用后的 Trivy 周扫。确认 cron 服务处于运行状态，并用 crontab -l 核对结果。双机场景需要两端都配置对端互监并验证反向可达；如果只能登录一台，生成另一台的配置建议并在报告中说明未验证项。
-8. 可选 Agent 巡检：只有我明确启用时才配置 `OWL_AGENT_CMD`；先运行 `bash tests/agent-patrol-smoke.sh` 并看到 `AGENT_PATROL_SMOKE_OK`，再用 `DRY=1` 验证真实 Agent 命令能读取 stdin 并输出 `SILENT` 或合规告警，最后才写入每 30 分钟一次的 cron。不要自行安装、登录或更换 Agent CLI。
-9. 安全边界：CronOwl 的检查保持只读；不要修改 nginx/数据库/业务配置，不要改防火墙或 SSH，不要重启业务服务，不要删除现有状态或日志，不要安装常驻守护进程或 Web 服务。所有命令输出、日志和最终报告中不得出现 Secret、Token、Webhook 完整值；不要开启 shell xtrace 调试含密钥的命令。
-10. 如果任何步骤失败或出现歧义（例如端口冲突、配置已存在且无法合并、证书域名不匹配、告警通道不可达），停止破坏性操作并向我说明现状与可选方案，不要假装成功。
-11. 最后用中文汇报：一张部署摘要表（主机/角色、安装路径、启用的检查与目标、cron 时间表、告警测试结果）；验证证据（SMOKE_OK、AGENT_PATROL_SMOKE_OK、各检查退出码与状态文件）；备份目录和可直接执行的回滚命令（恢复配置与 crontab）；尚未完成或待我确认的事项；以及后续日常巡检入口。
+8. 可选 WAF 攻击监测：只有我明确启用且本机运行 SafeLine（雷池）时才配置。先只读确认 `docker exec safeline-pg psql -U safeline-ce -d safeline-ce -Atc "SELECT COALESCE(max(id),0) FROM mgt_detect_log_basic;"` 可用（容器名/库名不同则向我确认后再填 `WAF_PG_*`，不要猜表结构）；运行 `bash tests/waf-attack-smoke.sh` 必须看到 `WAF_ATTACK_SMOKE_OK`；再用 `DRY=1 WAF_FROM_ID=0` 预览告警、用独立 `OWL_STATE_DIR` 验证首次基线，最后才写入每 5 分钟一次的 cron。不要修改 WAF 规则、不要封禁 IP、不要启用 SafeLine webhook。
+9. 可选 Agent 巡检：只有我明确启用时才配置 `OWL_AGENT_CMD`；先运行 `bash tests/agent-patrol-smoke.sh` 并看到 `AGENT_PATROL_SMOKE_OK`，再用 `DRY=1` 验证真实 Agent 命令能读取 stdin 并输出 `SILENT` 或合规告警，最后才写入每 30 分钟一次的 cron。不要自行安装、登录或更换 Agent CLI。
+10. 安全边界：CronOwl 的检查保持只读；不要修改 nginx/数据库/业务配置，不要改防火墙或 SSH，不要重启业务服务，不要删除现有状态或日志，不要修改 WAF 配置或自动封禁 IP，不要安装常驻守护进程或 Web 服务。所有命令输出、日志和最终报告中不得出现 Secret、Token、Webhook 完整值；不要开启 shell xtrace 调试含密钥的命令。
+11. 如果任何步骤失败或出现歧义（例如端口冲突、配置已存在且无法合并、证书域名不匹配、告警通道不可达、WAF 数据库表不存在），停止破坏性操作并向我说明现状与可选方案，不要假装成功。
+12. 最后用中文汇报：一张部署摘要表（主机/角色、安装路径、启用的检查与目标、cron 时间表、告警测试结果）；验证证据（SMOKE_OK、AGENT_PATROL_SMOKE_OK、WAF_ATTACK_SMOKE_OK、各检查退出码与状态文件）；备份目录和可直接执行的回滚命令（恢复配置与 crontab）；尚未完成或待我确认的事项；以及后续日常巡检入口。
 ````
 
 > 提示词刻意保留了“先备份、先 dry-run、缺凭据先问”的约束。生产环境首次接入建议先把 `是否允许直接写入配置和 root crontab` 设为 `先给计划等我确认`，确认目标清单和告警通道后再让 Agent 落盘。
@@ -561,6 +688,12 @@ git clone https://github.com/wilhelmwang/cronowl.git && cd cronowl
 | `OWL_AGENT_TIMEOUT` | Agent 单次巡检超时秒数，默认 `120` |
 | `OWL_AGENT_COOLDOWN` | Agent 相同告警抑制秒数，默认 `21600`（6 小时） |
 | `OWL_AGENT_MAX_CONTEXT` | 发给 Agent 的巡检上下文最大字符数，默认 `12000` |
+| `WAF_DOCKER` | 调用 SafeLine 容器的 Docker 命令，默认 `docker` |
+| `WAF_PG_CONTAINER` | SafeLine PostgreSQL 容器名，默认 `safeline-pg` |
+| `WAF_PG_USER` / `WAF_PG_DB` | SafeLine 数据库用户与库名，默认 `safeline-ce` |
+| `WAF_MIN_INTERVAL` | WAF 新攻击攒批窗口（秒），默认 `1800`（30 分钟最多一条） |
+| `WAF_VOLUME_REMIND` | 单批新增攻击达到该数量时追加“批量提醒”，默认 `200` |
+| `WAF_FAIL_COOLDOWN` | WAF 攻击日志读取失败告警的冷却时间（秒），默认 `3600` |
 
 ### `config/site.conf`
 
@@ -608,8 +741,9 @@ OWL_TASK_COOLDOWN="1800"
 | 对端互监 | 连续 `PEER_STREAK_N` 次失败才告警；持续失败每 `PEER_RENOTIFY` 秒重提醒；恢复后发恢复通知 |
 | 定时任务包装 | 任务退出码非 0 → 告警带上任务名、退出码和最后 12 行/800 字符输出；同名任务 `OWL_TASK_COOLDOWN` 秒内不重复提醒 |
 | Trivy 周检 | 首次基线（有可修复项时）、新增可修复漏洞、扫描失败/部分失败、≥28 天月度待办；无新增可修复项时静默 |
+| WAF 攻击监测（可选，SafeLine） | 首次只建基线；新攻击按 `WAF_MIN_INTERVAL` 攒批，三分支提示全拦/部分漏拦/全没拦；发送成功才推进位点，失败下轮重试；数据库读取失败单独告警（`WAF_FAIL_COOLDOWN` 冷却） |
 | Agent 后台巡检（可选） | Agent 输出 `SILENT`/`NO_ACTION` 时不告警；有可行动结论时发送，并按消息哈希 + `OWL_AGENT_COOLDOWN` 去重；执行超时/失败/空输出单独告警 |
-| 每日汇总 | 默认打印并追加历史日志；`--send` 推送日报，包含 Agent 巡检状态（如已启用） |
+| 每日汇总 | 默认打印并追加历史日志；`--send` 推送日报，包含 WAF 攻击与 Agent 巡检状态（如已产生状态） |
 
 > 真实告警长什么样、为什么这样写，见上文「讲人话的告警：真实输出示例」；更多模板见 [`docs/alert-catalog.md`](docs/alert-catalog.md)。
 
@@ -621,6 +755,7 @@ OWL_TASK_COOLDOWN="1800"
 - 配置文件由 root 所有并设为 `600`；脚本不会把密钥写到命令行参数。
 - 告警脚本会通过 `curl` 访问外部告警 API，请保护 Webhook 与企微 Secret；企微 token 缓存在状态目录中，权限为 `600`。
 - 所有检查默认只读；安装脚本默认 dry-run；不自动修改 crontab；不自动重启业务。
+- WAF 模块只对 SafeLine PostgreSQL 执行 `SELECT`；不修改 WAF 规则、不自动封 IP、不开启 SafeLine webhook、不读取 WAF 管理端口令；WAF 管理口应继续只监听回环，公网只暴露业务端口。
 - `OWL_AGENT_CMD` 由 root 配置并通过 `bash -c` 执行，只配置可信命令；Agent 巡检只接收状态摘要与主机信号，不读取 `cronowl.env` / `site.conf` 中的密钥，提示词明确禁止自动修复。
 - 不包含 Web 服务，也没有内置监听端口；Agent 巡检由 cron 唤起，跑完即退出，不常驻。
 - 发现漏洞请按 [`SECURITY.md`](SECURITY.md) 私下报告，不要公开提 Issue 附带真实密钥或生产地址。
@@ -635,13 +770,15 @@ OWL_TASK_COOLDOWN="1800"
 - 使用企业微信 / 飞书 / 钉钉接收告警；
 - 希望“今天就能用起来”，能读懂和修改 Shell 脚本；
 - 需要把备份、证书、对端存活、定时任务和镜像漏洞纳入监控，但不想维护重型平台；
+- 使用 SafeLine（雷池）WAF，希望把攻击日志变成“要不要处理”的结论而不是刷屏；
 - 可选：已经有可用的 Agent CLI（Claude Code、Codex 或自定义脚本），希望定时得到一份“说人话”的巡检结论。
 
 **不适合：**
 
 - 需要多租户、RBAC、复杂告警路由的大型组织；
 - 需要长期指标存储、趋势分析、容量预测的场景（建议接 Prometheus + Grafana）；
-- 期望自动修复、自动重启业务的服务编排场景；
+- 期望自动修复、自动重启业务或 WAF 自动封禁/自动改规则的服务编排场景；
+- 使用非 SafeLine WAF 且不愿自行适配查询脚本（当前 WAF 适配器面向 SafeLine / 雷池攻击日志表）；
 - 不愿意提供外部 Agent CLI / 模型额度，却需要 Agent 巡检的场景（核心无 Agent 检查仍可独立使用）；
 - 完全不想读脚本、只想点鼠标的产品化用户。
 
@@ -651,8 +788,9 @@ OWL_TASK_COOLDOWN="1800"
 
 - [x] v0.1：HTTP 探活、证书、备份、对端互监、任务包装、日报、Trivy 降噪、静态演示页
 - [x] v0.2：可选 Agent 后台定时巡检（cron 唤起、说人话告警、同消息去重、失败告警、日报集成）
-- [ ] v0.3：SSH 爆破 / 新来源登录、AIDE 关键文件完整性、WAF 攻击日志聚合、云厂商告警回调转人话、官方镜像 digest 变化巡检
-- [ ] v0.4：Prometheus 文本指标 / JSON 导出、更多通知渠道（Slack / Telegram / PagerDuty）、配置校验工具
+- [x] v0.3：SafeLine（雷池）WAF 攻击日志聚合与分诊（只读、首次基线、30 分钟攒批、三分支处置、读取失败告警）
+- [ ] v0.4：SSH 爆破 / 新来源登录、AIDE 关键文件完整性、官方镜像 digest 变化巡检、云厂商告警回调转人话、静态状态页生成器
+- [ ] v0.5：Prometheus 文本指标 / JSON 导出、更多通知渠道（Slack / Telegram / PagerDuty）、配置校验工具
 - 详细的“不做什么”与版本边界见 [`docs/roadmap.md`](docs/roadmap.md)
 
 ---
