@@ -81,7 +81,43 @@ tail -n 50 /var/log/cronowl.log
 - cron：恢复你的 crontab 备份；
 - 状态：删除 `/var/lib/cronowl/*.json` 会让下次运行重新建立基线，不会误报历史问题。
 
-## 7. 备份与安全
+## 7. Agent 后台巡检（v0.2 可选）
+
+启用前确认已安装并登录可用的 Agent CLI（或自定义脚本），并能从 stdin 读取提示词、向 stdout 输出结果。
+
+```bash
+# /etc/cronowl/cronowl.env
+OWL_AGENT_CMD="claude -p"        # 或 codex exec --skip-git-repo-check -，或自定义脚本
+OWL_AGENT_TIMEOUT="120"
+OWL_AGENT_COOLDOWN="21600"
+OWL_AGENT_MAX_CONTEXT="12000"
+```
+
+先演练，再入 cron：
+
+```bash
+# 只跑并打印，不发送、不更新状态/冷却
+DRY=1 OWL_CONFIG=/etc/cronowl/cronowl.env /opt/cronowl/agent/patrol.sh
+
+# 验证告警通道（不更新真实状态；ALERT_DRY_RUN 下只打印）
+ALERT_DRY_RUN=1 OWL_CONFIG=/etc/cronowl/cronowl.env /opt/cronowl/agent/patrol.sh
+
+# 每 30 分钟后台定时巡检
+*/30 * * * * OWL_CONFIG=/etc/cronowl/cronowl.env /opt/cronowl/agent/patrol.sh >/dev/null 2>&1
+```
+
+排障：
+
+```bash
+jq . /var/lib/cronowl/agent_patrol.json
+tail -n 30 /var/log/cronowl.log
+# 如果模型一直输出相同告警，冷却期内会去重；需要重新提醒可删除：
+rm -f /var/lib/cronowl/agent_patrol_hash /var/lib/cronowl/cooldown_agent_patrol
+```
+
+安全说明：`OWL_AGENT_CMD` 由 root 所有的 `cronowl.env` 决定，不要配置不可信的脚本；Agent 只收到状态摘要和主机信号，不会收到配置中的密钥。暂时关闭 Agent 巡检时把 `OWL_AGENT_CMD=""` 并删除对应 cron 行即可。
+
+## 8. 备份与安全
 
 - `cronowl.env` 与 `site.conf` 必须 `chmod 600`，属主 root；
 - 不要把状态目录、日志、配置文件纳入公开仓库；

@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-20
+
+### Added
+
+- Optional Agent background patrol (`agent/patrol.sh` + `agent/patrol-prompt.md`): cron wakes an external Agent CLI on a schedule, feeds it a bounded system/monitoring snapshot over stdin, and sends only actionable plain-language findings through `lib/alert.sh`.
+- Agent patrol guardrails: `SILENT`/`NO_ACTION` stays quiet, actionable message hash + cooldown dedupe, execution failure alerting, bounded context size, redacted log excerpts, and `DRY=1` preview mode.
+- Agent patrol state (`agent_patrol.json`) and daily digest integration.
+- `OWL_AGENT_CMD`, `OWL_AGENT_TIMEOUT`, `OWL_AGENT_COOLDOWN`, `OWL_AGENT_MAX_CONTEXT` configuration options and installer support for `agent/`.
+- `tests/agent-patrol-smoke.sh` offline test coverage for silent, actionable, duplicate-suppressed, failure, and dry-run paths.
+
+### Changed
+
+- README now leads with real plain-language alert examples and documents the optional v0.2 Agent patrol workflow and safety boundaries.
+
 ## [0.1.0] - 2026-12-20
 
 ### Added

@@ -26,7 +26,7 @@ echo "  target : $PREFIX"
 echo "  config : /etc/cronowl/cronowl.env"
 echo "  state  : /var/lib/cronowl"
 if [ "$APPLY" != "1" ]; then
-  echo "DRY-RUN: would copy lib/, checks/, digest/ to $PREFIX"
+  echo "DRY-RUN: would copy lib/, checks/, digest/, agent/ to $PREFIX"
   echo "DRY-RUN: would create /etc/cronowl and copy example configs if absent"
   echo "Re-run with --apply as root to install; cron entries are printed, never edited automatically."
   exit 0
@@ -34,8 +34,8 @@ fi
 [ "$(id -u)" -eq 0 ] || { echo "run as root with --apply" >&2; exit 1; }
 
 mkdir -p "$PREFIX" /etc/cronowl /var/lib/cronowl
-cp -a "$ROOT/lib" "$ROOT/checks" "$ROOT/digest" "$PREFIX/"
-chmod 755 "$PREFIX/lib"/*.sh "$PREFIX/checks"/*.sh "$PREFIX/digest"/*.sh
+cp -a "$ROOT/lib" "$ROOT/checks" "$ROOT/digest" "$ROOT/agent" "$PREFIX/"
+chmod 755 "$PREFIX/lib"/*.sh "$PREFIX/checks"/*.sh "$PREFIX/digest"/*.sh "$PREFIX/agent"/*.sh
 [ -f /etc/cronowl/cronowl.env ] || cp "$ROOT/config/cronowl.env.example" /etc/cronowl/cronowl.env
 [ -f /etc/cronowl/site.conf ] || cp "$ROOT/config/site.example.conf" /etc/cronowl/site.conf
 chmod 600 /etc/cronowl/cronowl.env /etc/cronowl/site.conf
@@ -47,3 +47,5 @@ echo "  10 8 * * *   bash $PREFIX/checks/cert-check.sh >/dev/null 2>&1"
 echo "  */10 * * * * bash $PREFIX/checks/backup-freshness.sh >/dev/null 2>&1"
 echo "  */2 * * * *  bash $PREFIX/checks/peer-watch.sh >/dev/null 2>&1"
 echo "  0 9,21 * * * bash $PREFIX/digest/daily.sh --send >/dev/null 2>&1"
+echo "  # optional Agent background patrol (set OWL_AGENT_CMD first):"
+echo "  # */30 * * * * bash $PREFIX/agent/patrol.sh >/dev/null 2>&1"

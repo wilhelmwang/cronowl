@@ -10,7 +10,7 @@ CronOwl 的目标不是替代 Prometheus、Zabbix 或云监控，而是补齐小
 
 核心约束：
 
-1. 无常驻进程：全部由 cron 触发；
+1. 无常驻进程：全部由 cron 触发（可选 Agent 巡检同样按 cron 唤起，跑完即退出）；
 2. 无数据库：状态是 JSON / 纯文本；
 3. 无自动修复：脚本只读、只告警；
 4. 配置和代码分离；
@@ -39,6 +39,11 @@ flowchart TB
       trivyA --> stateA
       digestA[digest/daily.sh] --> stateA
       digestA --> alertA
+      cronA -.->|可选 v0.2| patrolA[agent/patrol.sh]
+      stateA -.->|snapshot| patrolA
+      patrolA --> agentCLI[Agent CLI / LLM]
+      patrolA --> alertA
+      patrolA --> stateA
     end
     alertA --> chat[WeCom / Feishu / DingTalk / Webhook]
     peerA -.HTTP probe.-> HostB[Host B / app]
@@ -56,6 +61,8 @@ flowchart TB
 | `checks/peer-watch.sh` | 对端主机反向探测与连续失败阈值 |
 | `checks/trivy-scan.sh` | 容器镜像漏洞周检与降噪 |
 | `digest/daily.sh` | 汇总本机状态为日报 |
+| `agent/patrol.sh` | 可选：cron 唤起外部 Agent，汇总状态与主机信号后只推送可行动结论 |
+| `agent/patrol-prompt.md` | Agent 巡检提示词：约束输出 `SILENT` 或一条“说人话”告警 |
 
 ## 3. 状态模型
 
@@ -109,10 +116,22 @@ flowchart TB
 
 只在以下情况告警：新增可修复漏洞、扫描失败、首次建立基线、超过 28 天的待办提醒。状态按 `仓库|CVE|包` 比对，镜像版本升级不会把旧漏洞重复当成新增。
 
-## 7. 安全边界
+## 7. 可选 Agent 后台巡检（v0.2）
+
+`agent/patrol.sh` 是可选模块，不配置 `OWL_AGENT_CMD` 时直接退出，不影响 v0.1 的无 Agent 核心检查。
+
+1. cron 按计划（如每 30 分钟）唤起 `agent/patrol.sh`；
+2. 脚本收集有界上下文：CronOwl 状态摘要、Trivy 报告头部、磁盘/内存/负载、失败的 systemd 单元、异常容器、脱敏日志尾部；
+3. 把 `agent/patrol-prompt.md` 与上下文通过 stdin 交给外部 Agent 命令（任意“读 stdin、写 stdout”的 CLI）；
+4. Agent 只输出 `SILENT` 或一条 `【CronOwl Agent 巡检】` 消息；
+5. 脚本做消息哈希 + 冷却去重，通过 `lib/alert.sh` 发送，并写入 `agent_patrol.json`；
+6. Agent 超时、非零退出或空输出都会单独告警，避免“巡检静默失败”。
+
+## 8. 安全边界
 
 - 检查脚本只读系统状态和网络，不写业务配置；
 - 安装脚本默认 dry-run，不自动改 crontab；
 - 凭据只存在 root 600 的 `cronowl.env`；
 - 不提供 Web 服务，默认不新增监听端口；
+- Agent 巡检默认关闭，命令由 root 配置决定；提示词明确禁止自动修复，脚本不会把配置或密钥文件发给 Agent；
 - 如果后续增加静态状态页，应由现有反向代理提供，并限制为内网或加认证。

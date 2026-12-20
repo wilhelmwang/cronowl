@@ -139,7 +139,7 @@
     <rect x="48" y="472" width="1104" height="62" rx="14" fill="#0a1828" stroke="#1d3450"/>
     <text x="70" y="497" fill="#66b3ff" font-size="11" font-weight="700" letter-spacing="1.6" font-family="ui-monospace, Consolas, monospace">DESIGN RULES</text>
     <g font-size="13" fill="#c5d8ec">
-      <text x="70" y="520">✓ 无 Agent / 无常驻进程</text>
+      <text x="70" y="520">✓ 核心无 Agent / 无守护进程</text>
       <text x="305" y="520">✓ 无数据库 / 无新增监听端口</text>
       <text x="590" y="520">✓ 只读检查 / 不自动改业务</text>
       <text x="860" y="520">✓ DRY 演练 / 先基线再告警</text>
