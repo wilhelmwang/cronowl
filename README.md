@@ -9,8 +9,6 @@
   <img src="https://img.shields.io/badge/WAF-SafeLine%20triage-35d39a?style=flat-square" alt="WAF: SafeLine attack triage">
   <img src="https://img.shields.io/badge/core-agentless-f4b860?style=flat-square" alt="Core: Agentless">
   <img src="https://img.shields.io/badge/agent%20patrol-optional-9b7bff?style=flat-square" alt="Optional Agent patrol">
-  <img src="https://img.shields.io/badge/daemon-none-8b9bb4?style=flat-square" alt="No daemon">
-  <img src="https://img.shields.io/badge/shell-bash-4eaa25?style=flat-square" alt="Bash">
 </p>
 
 # CronOwl｜把服务器异常，变成一条“说人话”的告警
