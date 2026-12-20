@@ -311,6 +311,50 @@ Trivy 周扫示例（按需启用）：
 
 ---
 
+## 🤖 给 AI Agent 的提示词：让 Agent 自动配置监控
+
+把下面这段提示词交给 Claude Code、Codex、Cursor、OpenCode 等能执行终端命令的 Agent，它会读取仓库、盘点主机、安装 CronOwl、生成配置、执行演练并按需写入 cron。
+
+使用前只需做两件事：
+
+- 把 `【任务输入】` 里的 `<...>` 替换成你的环境信息；不确定的项可以留空，让 Agent 先盘点再向你确认；
+- **不要把真实 Secret、Webhook 或密码写进提示词**，让 Agent 从环境变量或本地临时文件读取，或在终端里交互输入。
+
+````text
+你是一名谨慎的 Linux SRE。请在当前主机（或我提供的 SSH 主机）上部署并配置 CronOwl，让监控通过 cron 自动运行。
+
+如果当前目录不是 CronOwl 仓库，先执行：
+git clone https://github.com/wilhelmwang/cronowl.git && cd cronowl
+
+【任务输入】
+- 目标主机：<本机 / SSH 别名；多台请列出>
+- 主机名与角色：<例如 edge-01 / edge，或 app-01 / app，或 standalone>
+- 必监控 URL：<name|url|expect_code|warn_seconds 列表；留空则由你发现候选后先向我确认>
+- 证书域名：<domain|port|warn_days|fail_days；留空则从已确认 URL 和本机证书发现>
+- 备份目标：<name|glob|warn_minutes|fail_minutes|check_gzip；留空则发现候选后确认>
+- 对端互监：<peer name|url|expect_code；不启用写 none>
+- 告警通道：<wecom-app | webhook | dry-run-only>；密钥从环境变量或临时文件读取，禁止回显和提交到 Git
+- 是否启用 Trivy 周扫：<yes | no>
+- 是否允许直接写入配置和 root crontab：<yes | 先给计划等我确认>
+- 额外约束：<维护窗口、禁止改动项、已有配置路径等；没有写无>
+
+【执行要求】
+1. 先阅读 README.md、install.sh、config/cronowl.env.example、config/site.example.conf 和 docs/runbook.md，确认当前仓库版本与脚本行为。不要提交、推送或改写 Git 历史。
+2. 只读盘点：检查操作系统、root/sudo 权限、cron 服务，以及 bash、curl、jq、openssl、python3、gzip、flock 等依赖；检查现有 /etc/cronowl、/var/lib/cronowl、/opt/cronowl 和 crontab。任何写入前，先在 $HOME/cronowl-backup-<UTC时间戳>/ 备份已有配置、状态和 crontab，目录权限设为 700；已有配置只能合并，不能直接覆盖。
+3. 发现监控目标：从 systemd、监听端口、nginx/caddy 配置、证书目录、常见备份目录（如 /var/backups、/backup、/opt）中找候选；HTTP 候选先用 curl 验证可达性和状态码，只监控本机或我确认过的目标，不做外部网段扫描。无法判断业务重要性或阈值时先问我，不要猜。
+4. 执行安装：先运行 ./install.sh 查看计划；若依赖缺失，列出将安装的软件包后安装，不升级无关包。得到允许后执行 sudo ./install.sh --apply。若 sudo 需要密码但终端无法交互，停下来向我说明，不要绕过权限。
+5. 生成配置：填写 /etc/cronowl/cronowl.env 与 /etc/cronowl/site.conf，保持属主 root、权限 600；使用 bash -n 校验两个配置文件。告警通道优先使用我提供的最小权限凭据；如果凭据缺失，写入 ALERT_DRY_RUN=1 并在报告中标记“真实告警待配置”，不要伪造或用明文密钥占位。Trivy 的 TRIVY_ACCEPTED_CVES 和 TRIVY_CLOSED_PATTERNS 只有在我明确给出时才填写。
+6. 先本地验证，再碰生产：运行 bash tests/smoke.sh，必须看到 SMOKE_OK；然后对每个已启用检查设置 ALERT_DRY_RUN=1 手动运行一次（Trivy 额外设置 DRY=1），检查退出码、终端输出和 /var/lib/cronowl/ 下的 JSON 状态文件。Trivy 首次运行只建立基线，不要把存量漏洞当成新增告警。告警通道先用 ALERT_DRY_RUN=1 运行 lib/alert.sh --test；凭据齐全且允许真实发送时，只发送一条真实测试消息确认。
+7. 配置 cron：备份 root crontab 后，用 `# >>> cronowl >>>` 和 `# <<< cronowl <<<` 标记块幂等写入，保留原有条目、不产生重复行；按 README 的示例频率配置 HTTP、证书、备份、对端互监、日报，以及启用后的 Trivy 周扫。确认 cron 服务处于运行状态，并用 crontab -l 核对结果。双机场景需要两端都配置对端互监并验证反向可达；如果只能登录一台，生成另一台的配置建议并在报告中说明未验证项。
+8. 安全边界：CronOwl 的检查保持只读；不要修改 nginx/数据库/业务配置，不要改防火墙或 SSH，不要重启业务服务，不要删除现有状态或日志，不要安装常驻 Agent 或 Web 服务。所有命令输出、日志和最终报告中不得出现 Secret、Token、Webhook 完整值；不要开启 shell xtrace 调试含密钥的命令。
+9. 如果任何步骤失败或出现歧义（例如端口冲突、配置已存在且无法合并、证书域名不匹配、告警通道不可达），停止破坏性操作并向我说明现状与可选方案，不要假装成功。
+10. 最后用中文汇报：一张部署摘要表（主机/角色、安装路径、启用的检查与目标、cron 时间表、告警测试结果）；验证证据（SMOKE_OK、各检查退出码与状态文件）；备份目录和可直接执行的回滚命令（恢复配置与 crontab）；尚未完成或待我确认的事项；以及后续日常巡检入口。
+````
+
+> 提示词刻意保留了“先备份、先 dry-run、缺凭据先问”的约束。生产环境首次接入建议先把 `是否允许直接写入配置和 root crontab` 设为 `先给计划等我确认`，确认目标清单和告警通道后再让 Agent 落盘。
+
+---
+
 ## 🛠️ 配置说明
 
 ### `config/cronowl.env`
