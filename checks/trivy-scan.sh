@@ -521,14 +521,22 @@ if [ "${DRY:-0}" = "1" ]; then
 fi
 
 if [ "${TEST_MODE:-0}" = "1" ]; then
-  (. "$ALERT"; send_alert "$MSG")
+  (
+    # shellcheck source=/dev/null
+    . "$ALERT"
+    send_alert "$MSG"
+  )
   rc=$?
   if [ "$rc" -eq 0 ]; then log "TRIVY_TEST_ALERT_OK mode=$MODE"; else log "TRIVY_TEST_ALERT_FAIL rc=$rc mode=$MODE"; fi
   exit 0
 fi
 
 # 仅正式运行才发送告警并推进状态
-(. "$ALERT"; send_alert "$MSG")
+(
+  # shellcheck source=/dev/null
+  . "$ALERT"
+  send_alert "$MSG"
+)
 rc=$?
 if [ "$rc" -eq 0 ]; then
   python3 - "$TMP/state.new" "$TIMESTAMP" <<'PY'

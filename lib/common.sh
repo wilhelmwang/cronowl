@@ -21,7 +21,8 @@ OWL_SITE_CONFIG="${OWL_SITE_CONFIG:-$(dirname "$OWL_CONFIG")/site.conf}"
 owl_ts() { date '+%F %T'; }
 
 owl_log() {
-  local line="[$(owl_ts)] $*"
+  local line
+  line="[$(owl_ts)] $*"
   if { [ -d "$(dirname "$OWL_LOG")" ] && [ -w "$(dirname "$OWL_LOG")" ]; } 2>/dev/null || [ -w "$OWL_LOG" ] 2>/dev/null; then
     mkdir -p "$(dirname "$OWL_LOG")" 2>/dev/null || true
     printf '%s\n' "$line" >> "$OWL_LOG" 2>/dev/null || printf '%s\n' "$line" >&2
