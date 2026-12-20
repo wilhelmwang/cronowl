@@ -1,0 +1,33 @@
+name: Feature request
+description: 提议一个新的检查插件、告警通道或改进
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决什么问题
+      description: 请描述实际场景，而不是只写“想要一个功能”
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+      description: 配置格式、触发条件、冷却/恢复行为等
+  - type: dropdown
+    id: area
+    attributes:
+      label: 类型
+      options:
+        - New check plugin
+        - Alert channel
+        - Documentation
+        - Packaging / install
+        - Other
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: 设计约定
+      options:
+        - label: 我的方案默认只读、不自动修改业务配置
+        - label: 我的方案考虑了告警降噪和 dry-run 演练

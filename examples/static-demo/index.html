@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CronOwl — Static Demo</title>
+<style>
+  :root {
+    --bg: #08111f; --panel: #0f1b2d; --panel-2: #122238; --line: #22364f;
+    --text: #e6edf7; --muted: #8ea4bf; --green: #35d39a; --amber: #f4b860;
+    --red: #ff6b6b; --blue: #66b3ff; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(1200px 600px at 15% -10%, #17355c 0%, var(--bg) 55%); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 48px; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #66b3ff, #35d39a); display: grid; place-items: center; color: #06101d; font-weight: 800; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: .3px; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .badge { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 700; border: 1px solid var(--line); background: var(--panel); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .card { background: linear-gradient(180deg, rgba(255,255,255,.02), transparent), var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .k { color: var(--muted); font-size: 12px; letter-spacing: .4px; text-transform: uppercase; }
+  .v { font-size: 26px; font-weight: 750; margin-top: 8px; }
+  .v small { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .ok { color: var(--green); } .warn { color: var(--amber); } .bad { color: var(--red); }
+  .cols { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 15px; color: #cfe0f5; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid rgba(255,255,255,.06); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  tr:last-child td { border-bottom: 0; }
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid currentColor; }
+  .pill.ok { color: var(--green); background: rgba(53,211,154,.08); }
+  .pill.warn { color: var(--amber); background: rgba(244,184,96,.08); }
+  .pill.bad { color: var(--red); background: rgba(255,107,107,.08); }
+  .mono { font-family: var(--mono); font-size: 12px; color: #b9cbe2; }
+  .alert { border: 1px solid #2a4666; background: #0b1728; border-radius: 12px; padding: 14px; font-family: var(--mono); font-size: 12px; line-height: 1.65; color: #cfe0f5; white-space: pre-wrap; }
+  .trivy { margin-top: 16px; }
+  .bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: #0b1525; margin: 10px 0 12px; }
+  .bar i { display: block; height: 100%; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+  .legend b { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+  footer { color: var(--muted); font-size: 12px; margin-top: 20px; text-align: center; }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } .cols { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">CO</div>
+      <div>
+        <h1>CronOwl</h1>
+        <div class="sub">轻量 · 无 Agent · 只推可行动告警</div>
+      </div>
+    </div>
+    <div style="text-align:right">
+      <div class="badge"><span class="dot"></span> 整体 PASS</div>
+      <div class="sub" style="margin-top:8px">edge-01.example.com · 2026-12-20 09:00:01</div>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card"><div class="k">HTTP 探活</div><div class="v ok">3 / 3 <small>正常</small></div><div class="sub">最慢 0.45s</div></div>
+    <div class="card"><div class="k">TLS 证书</div><div class="v ok">76 <small>天</small></div><div class="sub">最早到期证书</div></div>
+    <div class="card"><div class="k">数据库备份</div><div class="v ok">28 <small>分钟前</small></div><div class="sub">gzip 校验通过</div></div>
+    <div class="card"><div class="k">对端主机</div><div class="v ok">12 <small>ms</small></div><div class="sub">app-01.example.com</div></div>
+  </div>
+
+  <div class="cols">
+    <section class="card">
+      <h2>巡检项</h2>
+      <table>
+        <thead><tr><th>ID</th><th>状态</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">frontend</td><td><span class="pill ok">PASS</span></td><td class="mono">code=200 t=0.08s</td></tr>
+          <tr><td class="mono">api</td><td><span class="pill ok">PASS</span></td><td class="mono">code=200 t=0.12s</td></tr>
+          <tr><td class="mono">console</td><td><span class="pill ok">PASS</span></td><td class="mono">code=200 t=0.45s</td></tr>
+          <tr><td class="mono">cert</td><td><span class="pill ok">PASS</span></td><td class="mono">min=76d</td></tr>
+          <tr><td class="mono">backup_db</td><td><span class="pill ok">PASS</span></td><td class="mono">age=28m file=db-20261220.sql.gz</td></tr>
+          <tr><td class="mono">backup_cfg</td><td><span class="pill ok">PASS</span></td><td class="mono">age=28m file=config-20261220.tar.gz</td></tr>
+          <tr><td class="mono">peer</td><td><span class="pill ok">PASS</span></td><td class="mono">app-01 code=200 t=0.012s</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div>
+      <section class="card">
+        <h2>最近告警预览</h2>
+        <div class="alert">【CronOwl 告警】容器镜像周检：发现新增可修复漏洞
+- 主机：app-01.example.com（app）
+- 本周新增可修复：严重 0 / 高危 2（按唯一 CVE）
+- 当前待处理可修复：严重 1 / 高危 8
+- 先处理：
+  1. postgres:16-alpine：严重 1 / 高危 3；重点包：stdlib→1.24.13
+- 无需单独处理：暂无补丁 1 项；闭源镜像 0 项
+- 说明：相同问题 28 天内不重复催。</div>
+      </section>
+
+      <section class="card trivy">
+        <h2>容器镜像周检（示例）</h2>
+        <div class="bar" aria-label="severity distribution">
+          <i style="width:6%;background:var(--red)"></i>
+          <i style="width:28%;background:var(--amber)"></i>
+          <i style="width:10%;background:#8b9bb4"></i>
+          <i style="width:56%;background:var(--green)"></i>
+        </div>
+        <div class="legend">
+          <span><b style="background:var(--red)"></b>可修复严重 1</span>
+          <span><b style="background:var(--amber)"></b>可修复高危 8</span>
+          <span><b style="background:#8b9bb4"></b>暂无补丁 2</span>
+          <span><b style="background:var(--green)"></b>已接受/正常</span>
+        </div>
+        <div class="sub" style="margin-top:12px">只提醒新增可修复项；闭源镜像和无补丁项进入观察区，不按周催办。</div>
+      </section>
+    </div>
+  </div>
+
+  <footer>静态演示页 · 所有主机名、数值均为虚构示例 · CronOwl v0.1.0</footer>
+</div>
+</body>
+</html>

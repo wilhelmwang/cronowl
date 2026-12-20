@@ -1,0 +1,28 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Shell syntax
+        run: |
+          find lib checks digest tests -name '*.sh' -print0 | xargs -0 -n1 bash -n
+          bash -n install.sh
+      - name: ShellCheck
+        run: shellcheck -x -S warning lib/*.sh checks/*.sh digest/*.sh tests/*.sh install.sh
+      - name: Smoke tests
+        run: bash tests/smoke.sh
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

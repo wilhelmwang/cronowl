@@ -1,0 +1,26 @@
+# Local configuration & secrets
+config/cronowl.env
+config/site.conf
+*.env
+!examples/two-host/*.env
+.env
+*.key
+*.pem
+id_*
+*_ed25519
+wecom_token.json
+
+# Runtime state and logs
+state/
+*.log
+*.tmp
+*.bak*
+*.old
+
+# Generated artifacts
+dist/
+*.zip
+__pycache__/
+.DS_Store
+.idea/
+.vscode/
