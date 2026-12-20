@@ -203,7 +203,7 @@ elif [ "$blocked" -le 0 ]; then
 else
   title="【CronOwl 安全告警】网站遭到攻击，WAF 有 ${unblocked} 次没拦住"
   impact="其中 ${blocked} 次已拦住，${unblocked} 次没有拦截（放行或仅记录），需要确认是误报还是真被打进来了"
-  action="登录 WAF 后台 → 攻击日志，筛选“已放行/仅记录”逐条查看；确认是误报就调整规则，是真攻击就封禁来源 IP 并排查后端日志。"
+  action="登录 WAF 后台 → 攻击日志，筛选「已放行/仅记录」逐条查看；确认是误报就调整规则，是真攻击就封禁来源 IP 并排查后端日志。"
 fi
 
 msg="${title}
